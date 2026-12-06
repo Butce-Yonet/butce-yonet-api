@@ -1,3 +1,4 @@
+using ButceYonet.Application.Application.Shared;
 using System.Net;
 using AutoMapper;
 using ButceYonet.Application.Application.Interfaces;
@@ -37,7 +38,7 @@ public class GetCategorySpendingReportQueryHandler : BaseHandler<GetCategorySpen
 
     public override async Task<BaseResponse> ExecuteRequest(GetCategorySpendingReportQuery request, CancellationToken cancellationToken)
     {
-        var dto = await this._cache.GetOrSetAsync($"{request}:{_user.Id}", () => BuildReportAsync(request, cancellationToken), TimeSpan.FromMinutes(15));
+        var dto = await this._cache.GetOrSetAsync(await ReportCache.KeyAsync(_cache, request.ToString(), _user.Id), () => BuildReportAsync(request, cancellationToken), TimeSpan.FromMinutes(15));
 
         return BaseResponse.Response(dto, HttpStatusCode.OK);
     }

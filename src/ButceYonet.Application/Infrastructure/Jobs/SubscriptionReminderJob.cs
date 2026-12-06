@@ -56,7 +56,7 @@ public class SubscriptionReminderJob : BackgroundService
         var mailSender = scope.ServiceProvider.GetRequiredService<IMailNotificationSender>();
         var pushSender = scope.ServiceProvider.GetRequiredService<IPushNotificationSender>();
 
-        var today = DateTime.UtcNow.Date;
+        var today = AppTime.Today;
         var upcomingWindowEnd = today.AddDays(SubscriptionStatusCalculator.UpcomingWindowDays);
 
         var subscriptions = await subscriptionRepository

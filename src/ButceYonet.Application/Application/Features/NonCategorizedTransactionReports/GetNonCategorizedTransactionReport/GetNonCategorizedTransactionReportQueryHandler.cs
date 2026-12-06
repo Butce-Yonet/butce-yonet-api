@@ -1,3 +1,4 @@
+using ButceYonet.Application.Application.Shared;
 using System.Net;
 using AutoMapper;
 using ButceYonet.Application.Application.Interfaces;
@@ -34,7 +35,11 @@ public class GetNonCategorizedTransactionReportQueryHandler : BaseHandler<GetNon
 
     public override async Task<BaseResponse> ExecuteRequest(GetNonCategorizedTransactionReportQuery request, CancellationToken cancellationToken)
     {
-        var report = await this._cache.GetOrSetAsync<List<NonCategorizedTransactionReportDto>>($"{request}:{_user.Id}", async () =>
+        // Term günlük bucket (00:00); aralık gün bazında kapalı aralıktır, saat bileşeni yok sayılır.
+        var startDate = request.StartDate?.Date;
+        var endDate = request.EndDate?.Date;
+
+        var report = await this._cache.GetOrSetAsync<List<NonCategorizedTransactionReportDto>>(await ReportCache.KeyAsync(_cache, request.ToString(), _user.Id), async () =>
         {
             var reportItems = await _nonCategorizedTransactionReportRepository
                 .GetAll()
@@ -42,8 +47,8 @@ public class GetNonCategorizedTransactionReportQueryHandler : BaseHandler<GetNon
                     nctr.NotebookV2.UserId == _user.Id &&
                     nctr.TransactionType == request.TransactionTypes)
                 .WhereIf(request.CurrencyId.HasValue, nctr => nctr.CurrencyId == request.CurrencyId)
-                .WhereIf(request.StartDate.HasValue, nctr => nctr.Term >= request.StartDate)
-                .WhereIf(request.EndDate.HasValue, nctr => nctr.Term <= request.EndDate)
+                .WhereIf(startDate.HasValue, nctr => nctr.Term >= startDate)
+                .WhereIf(endDate.HasValue, nctr => nctr.Term <= endDate)
                 .Include(nctr => nctr.NotebookV2)
                 .Include(nctr => nctr.Currency)
                 .ToListAsync();

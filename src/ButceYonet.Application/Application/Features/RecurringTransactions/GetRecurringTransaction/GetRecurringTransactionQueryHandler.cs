@@ -1,3 +1,4 @@
+using ButceYonet.Application.Application.Shared;
 using System.Net;
 using System.Text.Json;
 using AutoMapper;
@@ -46,7 +47,7 @@ public class GetRecurringTransactionQueryHandler : BaseHandler<GetRecurringTrans
                 .Where(rt =>
                     rt.UserId == _user.Id &&
                     rt.Id == request.RecurringTransactionId &&
-                    (!rt.EndDate.HasValue || rt.EndDate >= DateTime.Now))
+                    (!rt.EndDate.HasValue || rt.EndDate >= AppTime.Now))
                 .FirstOrDefaultAsync();
 
         if (recurringTransaction is null)

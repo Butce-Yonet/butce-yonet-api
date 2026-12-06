@@ -43,7 +43,7 @@ public class GetSubscriptionsQueryHandler : BaseHandler<GetSubscriptionsQuery, B
             int.Parse(_httpContextAccessor.HttpContext.Request.Query["PageNumber"].ToString()),
             int.Parse(_httpContextAccessor.HttpContext.Request.Query["PageSize"].ToString()));
 
-        var today = DateTime.UtcNow.Date;
+        var today = AppTime.Today;
         var paidWindowStart = today.AddDays(-SubscriptionStatusCalculator.PaidWindowDays);
         var upcomingWindowEnd = today.AddDays(SubscriptionStatusCalculator.UpcomingWindowDays);
 

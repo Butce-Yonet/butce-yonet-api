@@ -46,7 +46,7 @@ public class GetSubscriptionQueryHandler : BaseHandler<GetSubscriptionQuery, Bas
             throw new NotFoundException(typeof(Subscription));
 
         var subscriptionDto = _mapper.Map<SubscriptionDto>(subscription);
-        subscriptionDto.Status = SubscriptionStatusCalculator.Calculate(subscription.NextOccurrence, subscription.LastPaidDate, DateTime.UtcNow.Date);
+        subscriptionDto.Status = SubscriptionStatusCalculator.Calculate(subscription.NextOccurrence, subscription.LastPaidDate, AppTime.Today);
 
         return BaseResponse.Response(subscriptionDto, HttpStatusCode.OK);
     }

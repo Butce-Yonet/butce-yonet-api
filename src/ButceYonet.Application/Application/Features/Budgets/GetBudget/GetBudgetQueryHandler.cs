@@ -47,7 +47,7 @@ public class GetBudgetQueryHandler : BaseHandler<GetBudgetQuery, BaseResponse>
         if (budget is null)
             throw new NotFoundException(typeof(Budget));
 
-        var asOf = DateTime.Now;
+        var asOf = AppTime.Now;
         var periods = BudgetPeriodCalculator.GetPeriods(budget.PeriodStartDay, asOf, request.HistoryCount);
         var snapshot = await _spendingCalculator.LoadAsync(_user.Id, periods[0].Start, periods[^1].End, cancellationToken);
 

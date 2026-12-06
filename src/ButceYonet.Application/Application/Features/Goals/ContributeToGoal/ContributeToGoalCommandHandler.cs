@@ -1,3 +1,4 @@
+using ButceYonet.Application.Application.Shared;
 using System.Net;
 using AutoMapper;
 using ButceYonet.Application.Application.Interfaces;
@@ -49,7 +50,7 @@ public class ContributeToGoalCommandHandler : BaseHandler<ContributeToGoalComman
         if (goal is null)
             throw new NotFoundException(typeof(Goal));
 
-        var contributionDate = request.ContributionDate ?? DateTime.Now;
+        var contributionDate = request.ContributionDate ?? AppTime.Now;
 
         var notebook = await _notebookPeriodResolver.ResolveOrCreateAsync(_user.Id, contributionDate, cancellationToken);
 

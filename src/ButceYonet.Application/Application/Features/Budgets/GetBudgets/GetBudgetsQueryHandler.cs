@@ -46,7 +46,7 @@ public class GetBudgetsQueryHandler : BaseHandler<GetBudgetsQuery, BaseResponse>
             .Include(b => b.UserLabel)
             .ToListAsync(cancellationToken);
 
-        var dtos = await BudgetStatusBuilder.BuildAsync(budgets, _spendingCalculator, _mapper, _user.Id, DateTime.Now, cancellationToken);
+        var dtos = await BudgetStatusBuilder.BuildAsync(budgets, _spendingCalculator, _mapper, _user.Id, AppTime.Now, cancellationToken);
 
         // Genel bütçe en üstte, ardından en çok dolan bütçeler.
         var ordered = dtos

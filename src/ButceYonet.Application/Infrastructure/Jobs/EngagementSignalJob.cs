@@ -1,3 +1,4 @@
+using ButceYonet.Application.Application.Shared;
 using System.Text.Json;
 using ButceYonet.Application.Application.Interfaces;
 using ButceYonet.Application.Domain.Entities;
@@ -60,7 +61,8 @@ public class EngagementSignalJob : BackgroundService
 
         await CreateStreakSignalsAsync(scope.ServiceProvider, today, cancellationToken);
         await CreateInactivitySignalsAsync(scope.ServiceProvider, today, cancellationToken);
-        await CreateGoalDeadlineSignalsAsync(scope.ServiceProvider, today, cancellationToken);
+        // Hedef son tarihi takvim tarihidir (yerel saat); seri/hareketsizlik ise CreateTime (sistem saati) üzerinden hesaplanır.
+        await CreateGoalDeadlineSignalsAsync(scope.ServiceProvider, AppTime.Today, cancellationToken);
     }
 
     // Kullanıcının ardışık kaç gündür işlem girdiğini (streak) hesaplar.

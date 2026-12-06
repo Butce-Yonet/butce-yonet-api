@@ -44,7 +44,7 @@ public class GetBudgetSummaryQueryHandler : BaseHandler<GetBudgetSummaryQuery, B
             .Include(b => b.UserLabel)
             .ToListAsync(cancellationToken);
 
-        var dtos = await BudgetStatusBuilder.BuildAsync(budgets, _spendingCalculator, _mapper, _user.Id, DateTime.Now, cancellationToken);
+        var dtos = await BudgetStatusBuilder.BuildAsync(budgets, _spendingCalculator, _mapper, _user.Id, AppTime.Now, cancellationToken);
 
         var summaries = dtos
             .GroupBy(d => d.Currency.Id)

@@ -69,7 +69,7 @@ public class BudgetSignalService : IBudgetSignalService
             .Include(b => b.UserLabel)
             .ToListAsync(cancellationToken);
 
-        var now = DateTime.Now;
+        var now = AppTime.Now;
 
         // Geçmiş (ya da gelecek) döneme tarihli bir işlem için "bütçeni aştın" bildirimi anlamsız:
         // sadece işlem tarihi bütçenin AKTİF dönemine düşüyorsa değerlendir.

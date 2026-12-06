@@ -1,3 +1,4 @@
+using ButceYonet.Application.Application.Shared;
 using System.Net;
 using AutoMapper;
 using ButceYonet.Application.Application.Interfaces;
@@ -52,7 +53,7 @@ public class MarkSubscriptionAsPaidCommandHandler : BaseHandler<MarkSubscription
         if (subscription is null)
             throw new NotFoundException(typeof(Subscription));
 
-        var paidDate = request.PaidDate ?? DateTime.Now;
+        var paidDate = request.PaidDate ?? AppTime.Now;
 
         var notebook = await _notebookPeriodResolver.ResolveOrCreateAsync(_user.Id, paidDate, cancellationToken);
 

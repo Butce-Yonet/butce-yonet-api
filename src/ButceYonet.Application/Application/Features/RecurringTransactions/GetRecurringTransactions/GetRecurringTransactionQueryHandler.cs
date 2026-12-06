@@ -1,3 +1,4 @@
+using ButceYonet.Application.Application.Shared;
 using System.Net;
 using System.Text.Json;
 using AutoMapper;
@@ -48,7 +49,7 @@ public class GetRecurringTransactionQueryHandler : BaseHandler<GetRecurringTrans
             int.Parse(_httpContextAccessor.HttpContext.Request.Query["PageNumber"].ToString()),
             int.Parse(_httpContextAccessor.HttpContext.Request.Query["PageSize"].ToString()));
 
-        var today = DateTime.UtcNow.Date;
+        var today = AppTime.Today;
 
         var recurringTransactions = await
             _recurringTransactionRepository

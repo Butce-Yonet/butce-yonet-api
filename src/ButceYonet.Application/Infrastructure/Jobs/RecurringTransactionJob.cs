@@ -1,3 +1,4 @@
+using ButceYonet.Application.Application.Shared;
 using System.Text.Json;
 using ButceYonet.Application.Application.Interfaces;
 using ButceYonet.Application.Domain.Entities;
@@ -62,7 +63,7 @@ public class RecurringTransactionJob : BackgroundService
         var recurringTransactionIntervalsService = scope.ServiceProvider.GetService<IRecurringTransactionIntervalsService>();
         var notebookPeriodResolver = scope.ServiceProvider.GetService<INotebookPeriodResolver>();
 
-        var today = DateTime.UtcNow.Date;
+        var today = AppTime.Today;
         var endOfDay = today.AddDays(1).AddTicks(-1);
 
         // NextOccurrence'i bugun ve oncesine dusen tum kayitlar alinir. Boylece gecmis tarihli

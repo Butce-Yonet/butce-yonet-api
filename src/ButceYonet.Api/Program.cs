@@ -2,6 +2,7 @@ using System.Net;
 using System.Reflection;
 using System.Text;
 using System.Text.Json;
+using ButceYonet.Api.Infrastructure;
 using ButceYonet.Application.Infrastructure.Configuration;
 using DotBoil;
 using DotBoil.Configuration;
@@ -11,7 +12,10 @@ using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+// Tarihler uygulama duvar saatine (Europe/Istanbul) normalize edilir; bkz. AppTime.
+builder.Services
+    .AddControllers(options => options.ModelBinderProviders.Insert(0, new AppDateTimeModelBinderProvider()))
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new AppDateTimeJsonConverter()));
 
 await builder.AddDotBoil();
 

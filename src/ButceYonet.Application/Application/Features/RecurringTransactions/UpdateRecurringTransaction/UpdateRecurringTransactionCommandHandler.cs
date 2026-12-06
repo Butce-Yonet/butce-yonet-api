@@ -1,3 +1,4 @@
+using ButceYonet.Application.Application.Shared;
 using System.Net;
 using AutoMapper;
 using ButceYonet.Application.Application.Interfaces;
@@ -50,7 +51,7 @@ public class UpdateRecurringTransactionCommandHandler : BaseHandler<UpdateRecurr
         recurringTransaction.Name = request.Name;
         recurringTransaction.Description = request.Description;
 
-        if (recurringTransaction.StartDate.Date > DateTime.Now.Date)
+        if (recurringTransaction.StartDate.Date > AppTime.Today)
             recurringTransaction.StartDate = request.StartDate;
 
         recurringTransaction.EndDate = request.EndDate;

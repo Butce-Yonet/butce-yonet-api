@@ -1,3 +1,5 @@
+using ButceYonet.Application.Application.Shared;
+using DotBoil.Caching;
 using ButceYonet.Application.Application.Interfaces;
 using ButceYonet.Application.Domain.Entities;
 using ButceYonet.Application.Infrastructure.Data;
@@ -53,6 +55,8 @@ public class TransactionReportSyncService : ITransactionReportSyncService
             repository.Update(report);
 
         await repository.SaveChangesAsync();
+
+        await InvalidateReportCacheAsync(scope.ServiceProvider, transaction.NotebookV2Id, cancellationToken);
     }
 
     public async Task SyncCategorizedAsync(TransactionV2 transaction, decimal amountDelta, CancellationToken cancellationToken = default)
@@ -102,6 +106,23 @@ public class TransactionReportSyncService : ITransactionReportSyncService
         }
 
         await repository.SaveChangesAsync();
+
+        await InvalidateReportCacheAsync(scope.ServiceProvider, transaction.NotebookV2Id, cancellationToken);
+    }
+
+    // Rapor sorguları kullanıcı bazlı versiyonlu anahtarla önbelleğe alınır (bkz. ReportCache);
+    // rapor tablosu değişince versiyon yenilenir ve yeni işlem raporlara hemen yansır.
+    private static async Task InvalidateReportCacheAsync(IServiceProvider serviceProvider, int notebookV2Id, CancellationToken cancellationToken)
+    {
+        var notebookRepository = serviceProvider.GetRequiredService<IRepository<NotebookV2, ButceYonetDbContext>>();
+        var userId = await notebookRepository
+            .Get()
+            .Where(n => n.Id == notebookV2Id)
+            .Select(n => (int?)n.UserId)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (userId.HasValue)
+            await ReportCache.InvalidateAsync(serviceProvider.GetRequiredService<ICache>(), userId.Value);
     }
 
     private static DateTime ReportTerm(DateTime transactionDate)
