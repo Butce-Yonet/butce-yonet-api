@@ -15,7 +15,6 @@ namespace ButceYonet.Application.Application.Features.Landing.GetLandingStats;
 public class GetLandingStatsQueryHandler : IRequestHandler<GetLandingStatsQuery, BaseResponse>
 {
     private readonly ICache _cache;
-    private readonly IRepository<NotebookV2, ButceYonetDbContext> _notebookRepository;
     private readonly IRepository<TransactionV2, ButceYonetDbContext> _transactionRepository;
     private readonly IRepository<User, ButceYonetAuthorizationDbContext> _userRepository;
     private readonly IRepository<Subscription, ButceYonetDbContext> _subscriptionRepository;
@@ -24,7 +23,6 @@ public class GetLandingStatsQueryHandler : IRequestHandler<GetLandingStatsQuery,
 
     public GetLandingStatsQueryHandler(
         ICache cache,
-        IRepository<NotebookV2, ButceYonetDbContext> notebookRepository,
         IRepository<TransactionV2, ButceYonetDbContext> transactionRepository,
         IRepository<User, ButceYonetAuthorizationDbContext> userRepository,
         IRepository<Subscription, ButceYonetDbContext> subscriptionRepository,
@@ -32,7 +30,6 @@ public class GetLandingStatsQueryHandler : IRequestHandler<GetLandingStatsQuery,
         IRepository<RecurringTransaction, ButceYonetDbContext> recurringTransactionRepository)
     {
         _cache = cache;
-        _notebookRepository = notebookRepository;
         _transactionRepository = transactionRepository;
         _userRepository = userRepository;
         _subscriptionRepository = subscriptionRepository;
@@ -55,11 +52,6 @@ public class GetLandingStatsQueryHandler : IRequestHandler<GetLandingStatsQuery,
         var now = DateTime.UtcNow;
         var startOfMonth = new DateTime(now.Year, now.Month, 1, 0, 0, 0, DateTimeKind.Utc);
         var thirtyDaysAgo = now.AddDays(-30);
-
-        var totalNotebooks = await _notebookRepository.Get().CountAsync(cancellationToken);
-        var newNotebooksThisMonth = await _notebookRepository.Get()
-            .Where(n => n.CreateTime >= startOfMonth)
-            .CountAsync(cancellationToken);
 
         var totalUsers = await _userRepository.Get().CountAsync(cancellationToken);
         var newUsersThisMonth = await _userRepository.Get()
@@ -96,8 +88,6 @@ public class GetLandingStatsQueryHandler : IRequestHandler<GetLandingStatsQuery,
 
         return new LandingStatsDto
         {
-            TotalNotebooks = totalNotebooks,
-            NewNotebooksThisMonth = newNotebooksThisMonth,
             TotalUsers = totalUsers,
             NewUsersThisMonth = newUsersThisMonth,
             TotalTransactions = totalTransactions,
