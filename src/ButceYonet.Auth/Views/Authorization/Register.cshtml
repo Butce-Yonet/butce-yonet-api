@@ -38,11 +38,11 @@
 
     var consentColors = new Dictionary<string, string>
     {
-        [ConsentType.TermsOfService.ToString()]         = "#3B82F6",
-        [ConsentType.PrivacyPolicy.ToString()]          = "#10B981",
-        [ConsentType.CookiePolicy.ToString()]           = "#A855F7",
-        [ConsentType.MarketingCommunication.ToString()] = "#F59E0B",
-        [ConsentType.DataProcessing.ToString()]         = "#6366F1",
+        [ConsentType.TermsOfService.ToString()]         = "#2563eb",
+        [ConsentType.PrivacyPolicy.ToString()]          = "#059669",
+        [ConsentType.CookiePolicy.ToString()]           = "#7c3aed",
+        [ConsentType.MarketingCommunication.ToString()] = "#d97706",
+        [ConsentType.DataProcessing.ToString()]         = "#4f46e5",
     };
 
     var consentIcons = new Dictionary<string, string>
@@ -124,7 +124,7 @@
             {
                 var typeKey   = consent.Type.ToString();
                 var cTitle    = consentTitles.GetValueOrDefault(typeKey, typeKey);
-                var cColor    = consentColors.GetValueOrDefault(typeKey, "#6b7280");
+                var cColor    = consentColors.GetValueOrDefault(typeKey, "#8a94a6");
                 var cIcon     = consentIcons.GetValueOrDefault(typeKey, "");
                 var cBadgeCls = consent.IsRequired ? "required" : "optional";
                 var cBadgeLbl = consent.IsRequired ? consentReqLbl : consentOptLbl;
@@ -152,7 +152,7 @@
         </div>
     }
 
-    <button class="btn-submit" type="submit" style="margin-top:20px">@btnLbl →</button>
+    <button class="btn-submit" type="submit" style="margin-top:16px">@btnLbl →</button>
 </form>
 
 @if (consents.Any())
@@ -161,7 +161,7 @@
     {
         var typeKey = consent.Type.ToString();
         var cTitle  = consentTitles.GetValueOrDefault(typeKey, typeKey);
-        var cColor  = consentColors.GetValueOrDefault(typeKey, "#6b7280");
+        var cColor  = consentColors.GetValueOrDefault(typeKey, "#8a94a6");
         var cIcon   = consentIcons.GetValueOrDefault(typeKey, "");
         <div class="consent-modal-overlay" id="modal_@typeKey">
             <div class="consent-modal">

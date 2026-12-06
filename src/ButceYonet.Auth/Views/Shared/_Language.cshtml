@@ -3,32 +3,6 @@
 @inject IConfiguration configuration
 @inject ICurrentLanguage currentLanguage
 
-<style scoped>
-    .language-selector {
-        position: absolute;
-        top: 0;
-        right: 0;
-        z-index: 1000;
-    }
-
-    .dropdown-item {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        padding: 8px 15px;
-    }
-
-    .flag-icon {
-        width: 20px;
-        height: 15px;
-    }
-
-    .position-relative {
-        position: relative;
-        padding-top: 10px;
-    }
-</style>
-
 @{
     var configurationLanguages = configuration.GetSection("DotBoil:AvailableLanguage").Get<List<LanguageViewModel>>();
     var selectedLanguage = configurationLanguages.FirstOrDefault(l => l.Shortcut == currentLanguage.Language);
@@ -68,25 +42,27 @@
     }
 }
 
-<div class="position-relative">
-    <div class="language-selector">
-        <div class="dropdown" style="float: inline-end;">
-            <button class="btn btn-light dropdown-toggle" type="button" id="languageDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                @if (selectedLanguage != null)
+<details class="lang-menu">
+    <summary class="lang-btn" aria-label="Language">
+        @if (selectedLanguage != null)
+        {
+            <span class="flag-icon @selectedLanguage.Icon"></span>
+            <span>@selectedLanguage.Shortcut</span>
+        }
+        <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </summary>
+    <div class="menu">
+        @foreach (var item in configurationLanguages)
+        {
+            var isActive = selectedLanguage != null && item.Shortcut == selectedLanguage.Shortcut;
+            <a class="menu-item @(isActive ? "active" : "")" href="@GetLanguageUrl(item.Shortcut)">
+                <span class="flag-icon @item.Icon"></span>
+                <span class="menu-text">@item.Name</span>
+                @if (isActive)
                 {
-                    <span class="flag-icon @selectedLanguage.Icon"></span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
                 }
-            </button>
-            <ul class="dropdown-menu" aria-labelledby="languageDropdown">
-                @foreach (var item in  configurationLanguages)
-                {
-                    <li>
-                        <a class="dropdown-item" href="@GetLanguageUrl(item.Shortcut)">
-                            <span class="flag-icon @item.Icon"></span> @item.Name
-                        </a>
-                    </li>
-                }
-            </ul>
-        </div>
+            </a>
+        }
     </div>
-</div>
+</details>
