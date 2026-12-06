@@ -117,6 +117,80 @@ INSERT INTO `Localizations` (`Language`, `Group`, `Key`, `Value`) VALUES
 ('TR', 'ButceYonet.Mail', 'SubscriptionReminder.Outro', 'Detayları ve ödeme işaretlemeyi uygulama üzerinden yapabilirsiniz.'),
 ('EN', 'ButceYonet.Mail', 'SubscriptionReminder.Outro', 'You can see the details and mark payments in the app.'),
 
+-- ===================== MAIL: EngagementSignal =====================
+-- Ortak şablon (EngagementSignalTemplate). Argümanlar push metinleriyle aynı sırada gelir.
+-- Konu (Subject) argüman almaz.
+-- GoalProgressMilestone: {0} = hedef adı, {1} = yüzde
+('TR', 'ButceYonet.Mail', 'EngagementSignal.GoalProgressMilestone.Subject', 'Bütçe Yönet - Hedefine yaklaşıyorsun 🎯'),
+('EN', 'ButceYonet.Mail', 'EngagementSignal.GoalProgressMilestone.Subject', 'Bütçe Yönet - You''re getting closer to your goal 🎯'),
+('TR', 'ButceYonet.Mail', 'EngagementSignal.GoalProgressMilestone.Title', 'Hedefine yaklaşıyorsun 🎯'),
+('EN', 'ButceYonet.Mail', 'EngagementSignal.GoalProgressMilestone.Title', 'You''re getting closer 🎯'),
+('TR', 'ButceYonet.Mail', 'EngagementSignal.GoalProgressMilestone.Body', '<strong>"{0}"</strong> hedefinde <strong>%{1}</strong> seviyesine ulaştın. Böyle devam!'),
+('EN', 'ButceYonet.Mail', 'EngagementSignal.GoalProgressMilestone.Body', 'You''ve reached <strong>{1}%</strong> of your <strong>"{0}"</strong> goal. Keep going!'),
+-- GoalCompleted: {0} = hedef adı
+('TR', 'ButceYonet.Mail', 'EngagementSignal.GoalCompleted.Subject', 'Bütçe Yönet - Hedef tamamlandı 🎉'),
+('EN', 'ButceYonet.Mail', 'EngagementSignal.GoalCompleted.Subject', 'Bütçe Yönet - Goal completed 🎉'),
+('TR', 'ButceYonet.Mail', 'EngagementSignal.GoalCompleted.Title', 'Hedef tamamlandı 🎉'),
+('EN', 'ButceYonet.Mail', 'EngagementSignal.GoalCompleted.Title', 'Goal completed 🎉'),
+('TR', 'ButceYonet.Mail', 'EngagementSignal.GoalCompleted.Body', 'Tebrikler! <strong>"{0}"</strong> hedefini tamamladın.'),
+('EN', 'ButceYonet.Mail', 'EngagementSignal.GoalCompleted.Body', 'Congratulations! You completed your <strong>"{0}"</strong> goal.'),
+-- GoalDeadlineApproaching: {0} = hedef adı, {1} = kalan gün, {2} = kalan tutar
+('TR', 'ButceYonet.Mail', 'EngagementSignal.GoalDeadlineApproaching.Subject', 'Bütçe Yönet - Hedef tarihin yaklaşıyor ⏳'),
+('EN', 'ButceYonet.Mail', 'EngagementSignal.GoalDeadlineApproaching.Subject', 'Bütçe Yönet - Your goal deadline is near ⏳'),
+('TR', 'ButceYonet.Mail', 'EngagementSignal.GoalDeadlineApproaching.Title', 'Hedef tarihin yaklaşıyor ⏳'),
+('EN', 'ButceYonet.Mail', 'EngagementSignal.GoalDeadlineApproaching.Title', 'Your goal deadline is near ⏳'),
+('TR', 'ButceYonet.Mail', 'EngagementSignal.GoalDeadlineApproaching.Body', '<strong>"{0}"</strong> hedefi için <strong>{1} gün</strong> kaldı. Tamamlamak için <strong>{2}</strong> daha gerekiyor.'),
+('EN', 'ButceYonet.Mail', 'EngagementSignal.GoalDeadlineApproaching.Body', '<strong>{1} day(s)</strong> left for your <strong>"{0}"</strong> goal. You need <strong>{2}</strong> more to complete it.'),
+-- StreakMilestone: {0} = gün sayısı
+('TR', 'ButceYonet.Mail', 'EngagementSignal.StreakMilestone.Subject', 'Bütçe Yönet - Serin devam ediyor 🔥'),
+('EN', 'ButceYonet.Mail', 'EngagementSignal.StreakMilestone.Subject', 'Bütçe Yönet - Your streak continues 🔥'),
+('TR', 'ButceYonet.Mail', 'EngagementSignal.StreakMilestone.Title', '{0} günlük seri 🔥'),
+('EN', 'ButceYonet.Mail', 'EngagementSignal.StreakMilestone.Title', '{0}-day streak 🔥'),
+('TR', 'ButceYonet.Mail', 'EngagementSignal.StreakMilestone.Body', '<strong>{0} gündür</strong> her gün kayıt giriyorsun. Harika gidiyorsun!'),
+('EN', 'ButceYonet.Mail', 'EngagementSignal.StreakMilestone.Body', 'You''ve logged entries every day for <strong>{0} days</strong>. Great job!'),
+-- InactivityWarning: {0} = son işlemden beri geçen gün
+('TR', 'ButceYonet.Mail', 'EngagementSignal.InactivityWarning.Subject', 'Bütçe Yönet - Seni özledik 👋'),
+('EN', 'ButceYonet.Mail', 'EngagementSignal.InactivityWarning.Subject', 'Bütçe Yönet - We miss you 👋'),
+('TR', 'ButceYonet.Mail', 'EngagementSignal.InactivityWarning.Title', 'Seni özledik 👋'),
+('EN', 'ButceYonet.Mail', 'EngagementSignal.InactivityWarning.Title', 'We miss you 👋'),
+('TR', 'ButceYonet.Mail', 'EngagementSignal.InactivityWarning.Body', '<strong>{0} gündür</strong> kayıt girmedin. Harcamalarını güncel tutmak için birkaç saniye yeter.'),
+('EN', 'ButceYonet.Mail', 'EngagementSignal.InactivityWarning.Body', 'You haven''t logged anything for <strong>{0} days</strong>. It only takes a few seconds to stay on top of your spending.'),
+-- AnomalousSpending: {0} = işlem adı, {1} = tutar, {2} = ortalamaya oranı
+('TR', 'ButceYonet.Mail', 'EngagementSignal.AnomalousSpending.Subject', 'Bütçe Yönet - Olağan dışı harcama'),
+('EN', 'ButceYonet.Mail', 'EngagementSignal.AnomalousSpending.Subject', 'Bütçe Yönet - Unusual spending'),
+('TR', 'ButceYonet.Mail', 'EngagementSignal.AnomalousSpending.Title', 'Olağan dışı harcama'),
+('EN', 'ButceYonet.Mail', 'EngagementSignal.AnomalousSpending.Title', 'Unusual spending'),
+('TR', 'ButceYonet.Mail', 'EngagementSignal.AnomalousSpending.Body', '<strong>"{0}"</strong> ({1}) bu kategorideki ortalama harcamanın <strong>{2} katı</strong>.'),
+('EN', 'ButceYonet.Mail', 'EngagementSignal.AnomalousSpending.Body', '<strong>"{0}"</strong> ({1}) is <strong>{2}x</strong> your average spending in this category.'),
+-- BudgetThresholdReached: {0} = etiket adı, {1} = eşik yüzdesi, {2} = harcanan, {3} = limit
+('TR', 'ButceYonet.Mail', 'EngagementSignal.BudgetThresholdReached.Subject', 'Bütçe Yönet - Bütçe uyarısı'),
+('EN', 'ButceYonet.Mail', 'EngagementSignal.BudgetThresholdReached.Subject', 'Bütçe Yönet - Budget alert'),
+('TR', 'ButceYonet.Mail', 'EngagementSignal.BudgetThresholdReached.Title', 'Bütçe uyarısı: {0}'),
+('EN', 'ButceYonet.Mail', 'EngagementSignal.BudgetThresholdReached.Title', 'Budget alert: {0}'),
+('TR', 'ButceYonet.Mail', 'EngagementSignal.BudgetThresholdReached.Body', '<strong>"{0}"</strong> bütçende <strong>{3}</strong> limitin <strong>{2}</strong> kadarını harcadın (%{1}).'),
+('EN', 'ButceYonet.Mail', 'EngagementSignal.BudgetThresholdReached.Body', 'You have spent <strong>{2}</strong> of your <strong>{3}</strong> <strong>"{0}"</strong> budget ({1}%).'),
+-- BudgetThresholdReachedGeneral: {0} kullanılmaz
+('TR', 'ButceYonet.Mail', 'EngagementSignal.BudgetThresholdReachedGeneral.Subject', 'Bütçe Yönet - Bütçe uyarısı'),
+('EN', 'ButceYonet.Mail', 'EngagementSignal.BudgetThresholdReachedGeneral.Subject', 'Bütçe Yönet - Budget alert'),
+('TR', 'ButceYonet.Mail', 'EngagementSignal.BudgetThresholdReachedGeneral.Title', 'Bütçe uyarısı'),
+('EN', 'ButceYonet.Mail', 'EngagementSignal.BudgetThresholdReachedGeneral.Title', 'Budget alert'),
+('TR', 'ButceYonet.Mail', 'EngagementSignal.BudgetThresholdReachedGeneral.Body', 'Aylık bütçende <strong>{3}</strong> limitin <strong>{2}</strong> kadarını harcadın (%{1}).'),
+('EN', 'ButceYonet.Mail', 'EngagementSignal.BudgetThresholdReachedGeneral.Body', 'You have spent <strong>{2}</strong> of your <strong>{3}</strong> monthly budget ({1}%).'),
+-- BudgetExceeded: {0} = etiket adı, {1} = 100, {2} = harcanan, {3} = limit
+('TR', 'ButceYonet.Mail', 'EngagementSignal.BudgetExceeded.Subject', 'Bütçe Yönet - Bütçe limiti doldu'),
+('EN', 'ButceYonet.Mail', 'EngagementSignal.BudgetExceeded.Subject', 'Bütçe Yönet - Budget limit reached'),
+('TR', 'ButceYonet.Mail', 'EngagementSignal.BudgetExceeded.Title', 'Bütçe limiti doldu: {0}'),
+('EN', 'ButceYonet.Mail', 'EngagementSignal.BudgetExceeded.Title', 'Budget limit reached: {0}'),
+('TR', 'ButceYonet.Mail', 'EngagementSignal.BudgetExceeded.Body', '<strong>"{0}"</strong> bütçende <strong>{3}</strong> limitine ulaştın. Bu dönemki harcaman: <strong>{2}</strong>.'),
+('EN', 'ButceYonet.Mail', 'EngagementSignal.BudgetExceeded.Body', 'You have reached your <strong>{3}</strong> <strong>"{0}"</strong> budget. Spent this period: <strong>{2}</strong>.'),
+-- BudgetExceededGeneral: {0} kullanılmaz
+('TR', 'ButceYonet.Mail', 'EngagementSignal.BudgetExceededGeneral.Subject', 'Bütçe Yönet - Bütçe limiti doldu'),
+('EN', 'ButceYonet.Mail', 'EngagementSignal.BudgetExceededGeneral.Subject', 'Bütçe Yönet - Budget limit reached'),
+('TR', 'ButceYonet.Mail', 'EngagementSignal.BudgetExceededGeneral.Title', 'Bütçe limiti doldu'),
+('EN', 'ButceYonet.Mail', 'EngagementSignal.BudgetExceededGeneral.Title', 'Budget limit reached'),
+('TR', 'ButceYonet.Mail', 'EngagementSignal.BudgetExceededGeneral.Body', 'Aylık bütçende <strong>{3}</strong> limitine ulaştın. Bu dönemki harcaman: <strong>{2}</strong>.'),
+('EN', 'ButceYonet.Mail', 'EngagementSignal.BudgetExceededGeneral.Body', 'You have reached your <strong>{3}</strong> monthly budget. Spent this period: <strong>{2}</strong>.'),
+
 -- ===================== PUSH: Abonelik / tekrarlayan =====================
 -- {0} = vadesi geçmiş sayısı, {1} = yaklaşan sayısı
 ('TR', 'ButceYonet.Notification', 'SubscriptionReminder.Title', 'Abonelik hatırlatması'),

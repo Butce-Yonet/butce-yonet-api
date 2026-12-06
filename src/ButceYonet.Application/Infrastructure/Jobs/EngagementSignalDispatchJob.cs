@@ -3,6 +3,7 @@ using System.Text.Json;
 using ButceYonet.Application.Domain.Entities;
 using ButceYonet.Application.Domain.Enums;
 using ButceYonet.Application.Infrastructure.Data;
+using ButceYonet.Application.Infrastructure.MailTemplates;
 using ButceYonet.Application.Infrastructure.Notifications;
 using DotBoil.EFCore;
 using Microsoft.EntityFrameworkCore;
@@ -13,14 +14,18 @@ using Microsoft.Extensions.Logging;
 namespace ButceYonet.Application.Infrastructure.Jobs;
 
 // Faz II: EngagementSignalJob ve TransactionCreatedDomainEventConsumer'ın ürettiği sinyalleri
-// (IsSent = false) kullanıcının dilinde push notification olarak gönderir.
+// (IsSent = false) kullanıcının dilinde push notification ve mail olarak gönderir.
+// Her kanal kullanıcının kendi tercihine (MobileNotification / Email) göre ayrı ayrı gönderilir.
 //
 // Bir sinyal "işlendi" sayılıp IsSent = true / SentAt = now olarak işaretlenir. Bu şu durumları kapsar:
-//   - push gönderildi,
-//   - kullanıcının MobileNotification kanalı kapalı ya da kayıtlı cihazı yok,
+//   - en az bir kanaldan gönderildi,
+//   - hiçbir kanal hata vermedi (ör. iki kanal da kapalı ya da kayıtlı cihaz yok),
 //   - sinyal MaxSignalAge'den eski (örn. ilk deploy'da biriken eski sinyaller "dün 7 günlük seri" gibi
 //     bayat bildirimler olarak gitmesin).
-// FCM çağrısı exception fırlatırsa sinyal işaretlenmez, bir sonraki turda tekrar denenir.
+// Hiçbir kanaldan gönderilemediyse ve en az biri exception fırlattıysa sinyal işaretlenmez, bir sonraki turda
+// tekrar denenir. Bir kanal gönderip diğeri hata verdiyse tekrar denenmez: aksi halde başarılı kanal
+// (ör. push) her turda aynı bildirimi tekrar gönderirdi. Kanal bazlı durum tutulmadığı için bu bilinçli bir
+// tercihtir; hata veren kanal loglanır.
 public class EngagementSignalDispatchJob : BackgroundService
 {
     private const int BatchSize = 200;
@@ -66,6 +71,7 @@ public class EngagementSignalDispatchJob : BackgroundService
         var currencyRepository = scope.ServiceProvider.GetRequiredService<IRepository<Currency, ButceYonetDbContext>>();
         var recipientProvider = scope.ServiceProvider.GetRequiredService<INotificationRecipientProvider>();
         var pushSender = scope.ServiceProvider.GetRequiredService<IPushNotificationSender>();
+        var mailSender = scope.ServiceProvider.GetRequiredService<IMailNotificationSender>();
 
         var signals = await signalRepository
             .GetAll()
@@ -90,31 +96,31 @@ public class EngagementSignalDispatchJob : BackgroundService
                 continue;
             }
 
+            object[] args;
+            string key;
             try
             {
-                var args = BuildArgs(signal, recipient.Culture, currencyMap);
-                var key = BuildKey(signal);
-
-               await pushSender.SendAsync(
-                    recipient,
-                    $"{key}.Title",
-                    $"{key}.Body",
-                    args,
-                    BuildData(signal),
-                    cancellationToken);
-
-                processedIds.Add(signal.Id);
+                args = BuildArgs(signal, recipient.Culture, currencyMap);
+                key = BuildKey(signal);
             }
             catch (JsonException ex)
             {
                 // Bozuk payload tekrar denenince düzelmez; işaretleyip geç.
                 _logger.LogWarning(ex, "Engagement signal {SignalId} has an invalid payload, skipping.", signal.Id);
                 processedIds.Add(signal.Id);
+                continue;
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                _logger.LogError(ex, "Engagement signal {SignalId} could not be sent, will retry.", signal.Id);
-            }
+
+            var pushResult = await SendPushAsync(pushSender, recipient, signal, key, args, cancellationToken);
+            var mailResult = await SendMailAsync(mailSender, recipient, signal, key, args, cancellationToken);
+
+            var anySent = pushResult == DeliveryResult.Sent || mailResult == DeliveryResult.Sent;
+            var anyFailed = pushResult == DeliveryResult.Failed || mailResult == DeliveryResult.Failed;
+
+            if (anySent || !anyFailed)
+                processedIds.Add(signal.Id);
+            else
+                _logger.LogWarning("Engagement signal {SignalId} could not be sent on any channel, will retry.", signal.Id);
         }
 
         if (processedIds.Count == 0)
@@ -129,7 +135,74 @@ public class EngagementSignalDispatchJob : BackgroundService
                 .SetProperty(s => s.SentAt, now), cancellationToken);
     }
 
-    // Localizations'taki "EngagementSignal.{Type}.Title/Body" metinleri bu sırayla {0}, {1}, {2} alır.
+    private async Task<DeliveryResult> SendPushAsync(
+        IPushNotificationSender pushSender,
+        NotificationRecipient recipient,
+        EngagementSignal signal,
+        string key,
+        object[] args,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var result = await pushSender.SendAsync(
+                recipient,
+                $"{key}.Title",
+                $"{key}.Body",
+                args,
+                BuildData(signal),
+                cancellationToken);
+
+            return result is null ? DeliveryResult.Skipped : DeliveryResult.Sent;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogError(ex, "Engagement signal {SignalId} push could not be sent.", signal.Id);
+            return DeliveryResult.Failed;
+        }
+    }
+
+    private async Task<DeliveryResult> SendMailAsync(
+        IMailNotificationSender mailSender,
+        NotificationRecipient recipient,
+        EngagementSignal signal,
+        string key,
+        object[] args,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var model = new EngagementSignalTemplateModel
+            {
+                UserName = recipient.DisplayName,
+                Key = key,
+                Args = args
+            };
+
+            var sent = await mailSender.SendAsync(
+                recipient,
+                "EngagementSignalTemplate",
+                $"{key}.Subject",
+                model,
+                cancellationToken: cancellationToken);
+
+            return sent ? DeliveryResult.Sent : DeliveryResult.Skipped;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogError(ex, "Engagement signal {SignalId} mail could not be sent.", signal.Id);
+            return DeliveryResult.Failed;
+        }
+    }
+
+    private enum DeliveryResult
+    {
+        Skipped,
+        Sent,
+        Failed
+    }
+
+    // Localizations'taki "EngagementSignal.{Type}.Title/Body" metinleri (Notification ve Mail grupları) bu sırayla {0}, {1}, {2} alır.
     private static object[] BuildArgs(EngagementSignal signal, CultureInfo culture, Dictionary<int, Currency> currencyMap)
     {
         switch (signal.Type)
