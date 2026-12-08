@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Branch** | `feature/financial-health-score` (açılacak) |
+| **Branch** | `main` |
 | **Tarih** | 18.11.2026 |
 | **Kapsam** | Her ay kullanıcı başına 0–100 arası finansal sağlık skoru, beş bileşen, aylık geçmiş, iyileştirme önerileri ve aylık bildirim |
-| **Durum** | Tasarım. Kod yazılmadı |
+| **Durum** | Uygulandı. Migration, parametre ve lokalizasyon script'leri henüz hiçbir ortamda uygulanmadı. Uygulamadaki farklar için [bölüm 16](#16-uygulama-notları) |
 | **İlgili doküman** | Web entegrasyonu için [`financial-health-score-web-integration.md`](./financial-health-score-web-integration.md) |
 
 ---
@@ -27,6 +27,7 @@
 13. [Test planı](#13-test-planı)
 14. [Yayına alma adımları](#14-yayına-alma-adımları)
 15. [Açık sorular](#15-açık-sorular)
+16. [Uygulama notları](#16-uygulama-notları)
 
 ---
 
@@ -445,3 +446,27 @@ public class FinancialHealthSignalPayload
 - [ ] Bileşen detayları premium olsun mu?
 - [ ] Etiketsiz giderlerin raporlara girmemesi değişecek mi? Değişirse birikim oranı düşer; skorlar `CalculationVersion` ile ayrılmalı.
 - [ ] Ocak ayında Wrapped ve skor bildirimleri aynı hafta gidecek; ikisi birleştirilsin mi (Wrapped'ın son kartı olarak Aralık skoru)?
+
+---
+
+## 16. Uygulama notları
+
+| Konu | Uygulama |
+|---|---|
+| Kodun yeri | Saf sınıflar `Application/FinancialHealth/` altında (`FinancialHealthCalculator`, `FinancialHealthActionBuilder`, `FinancialHealthTrend`, modeller). Girdi yükleme ve hesaplama `Infrastructure/Services/FinancialHealthScoreService.cs` (`IFinancialHealthScoreService`); ayrı bir `FinancialHealthInputLoader` sınıfı yok |
+| `CurrencyId`, `Band` | Nullable. Pencerede hiç işlem yoksa para birimi, `InsufficientData`'da bant boş |
+| Aktif gün | `TransactionsV2`'de kaynak (manuel/otomatik) alanı olmadığı için `CreateTime`'ı biten ayda olan **tüm** silinmemiş işlemlerin günleri sayılır |
+| Uygunluk sayıları | İşlem, gider ve etiketsiz gider sayıları biten ayın **tüm para birimlerinden** gelir; gelir/gider toplamları, bütçeler ve hedefler yalnızca ana para biriminden |
+| Bütçe dönemi | `LastCompletedPeriod`: period sonunu içeren dönem period sonundan sonra bitiyorsa bir önceki dönem. Dönem bittikten sonra oluşturulan bütçe değerlendirilmez |
+| `BUDGET_EXCEEDED` | Bileşenle tutarlı olsun diye **%100'ün üstü** sayılır (tam %100 uyumlu kabul edildiği için tablodaki "≥ %100" yerine) |
+| `BUILD_CUSHION.targetAmount` | 3 aylık ortalama gider × 3, **iki anlamlı basamağa yukarı** yuvarlanır (97.940 → 98.000) |
+| Bileşen puanları | Toplam skor, 1 ondalığa yuvarlanmış bileşen puanlarından hesaplanır |
+| Job pencereleri | Üretim: ayın 1'i 06:00 – 3'ü sonu. Bildirim: 11:00–21:00, ayın 1'i–3'ü; **Ocak'ta 2'si–4'ü** (sabit kural; ayrı `ForceNotificationStartDay` parametresi yok) |
+| Parametreler | `IParameterManager`, bölüm `FinancialHealthScoreJob`. Satır yoksa `IsActive = true`, `NotificationsEnabled = true`, `NotificationsPerHour = 1500`. Script (`scripts/parameters/financial-health-score.sql`) ilk ay için `NotificationsEnabled = false` yazar |
+| `ForceUserIds` | Doluysa pencere atlanır; bu kullanıcılar `ForcePeriod` (yoksa geçen ay) için **her saat** yeniden hesaplanır, mevcut kayıt güncellenir, bildirim gitmez |
+| Cache | `GET` 15 dakika (`DotBoil:ButceYonet:Report:FinancialHealth:{period\|latest}:{userId}`). Job kayıt yazınca kullanıcının `latest` ve ilgili ay anahtarlarını siler |
+| `POST /viewed` | Kullanıcının en son ayına ait kaydı işaretler (koşullu `ExecuteUpdate`, ilk çağrı yazar) |
+| Bildirim metni | `{0}` kültürün ay adı (büyük harfle), `{2}` TR "+10 puan / −4 puan / değişmedi", EN "+10 points / −4 points / no change". Mail için de Subject/Title/Body anahtarları eklendi |
+| Etiketsiz filtresi | `LABEL_TRANSACTIONS` önerisi için `GET /api/transactions`'a `OnlyUnlabeled` (bool) eklendi: silinmemiş hiçbir etiketi olmayan işlemler |
+
+**Doğrulama:** Bölüm 13.1–13.2 senaryoları saf sınıflarda (bölüm 3 örneği 74 / `GOOD`, bütçesiz 71, sınırlar, yuvarlama, öneri önceliği, hedef tutarı, `topMover`, job pencereleri). Girdi yükleme, job (iki turda tekrar kayıt yok, uygun olmayan için `InsufficientData`), bildirim dalgası, `GET` (son ay, `?period`, geçmiş, `notAvailable`), doğrulama (13. ay ve gelecek ay 400), `/viewed` ve `OnlyUnlabeled` sorgusu geçici bir MySQL 8 üzerinde denendi. 15'inde başlayan bütçe için 15 Eyl – 14 Eki dönemi kullanılıyor. Gerçek veriyle ve çalışan API üzerinde denenmedi.

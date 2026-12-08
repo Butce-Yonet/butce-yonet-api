@@ -1,3 +1,4 @@
+using ButceYonet.Application.Application.ReportConsistency;
 using ButceYonet.Application.Domain.Entities;
 using ButceYonet.Application.Domain.Enums;
 using ButceYonet.Application.Infrastructure.Data;
@@ -52,32 +53,26 @@ public class RecalculateCategorizedTransactionReport : BackgroundService
             .Include(t => t.TransactionLabelsV2)
             .ToListAsync(stoppingToken);
 
-        var rows = new List<(int NotebookV2Id, int UserLabelId, TransactionTypes TransactionType, int CurrencyId, DateTime Term, decimal Amount)>();
+        // Beklenen satırlar gece tutarlılık kontrolüyle aynı kuraldan gelir (ReportExpectationBuilder).
+        var expected = ReportExpectationBuilder.Build(transactions.Select(t => new ReportSourceTransaction(
+            t.NotebookV2Id,
+            t.TransactionType,
+            t.CurrencyId,
+            t.TransactionDate,
+            t.Amount,
+            t.IsMatched,
+            t.TransactionLabelsV2.Where(l => !l.IsDeleted).Select(l => l.UserLabelId).ToList())));
 
-        // Gerçek zamanlı consumer'lar (TransactionReportSyncService) Term'i gün bazında yazıyor;
-        // tutarlı kalmak ve gelecekte çift sayımı önlemek için burada da aynı granülerlik kullanılır.
-        foreach (var transaction in transactions)
-        {
-            var term = transaction.TransactionDate.Date;
-
-            foreach (var label in transaction.TransactionLabelsV2.Where(l => !l.IsDeleted))
-            {
-                rows.Add((transaction.NotebookV2Id, label.UserLabelId, transaction.TransactionType, transaction.CurrencyId, term, transaction.Amount));
-            }
-        }
-
-        var grouped = rows.GroupBy(r => new { r.NotebookV2Id, r.UserLabelId, r.TransactionType, r.CurrencyId, r.Term });
-
-        foreach (var g in grouped)
+        foreach (var (key, amount) in expected.Where(e => e.Key.Kind == ReportKind.Categorized))
         {
             await reportRepository.AddAsync(new CategorizedTransactionReportV2
             {
-                NotebookV2Id = g.Key.NotebookV2Id,
-                UserLabelId = g.Key.UserLabelId,
-                TransactionType = g.Key.TransactionType,
-                CurrencyId = g.Key.CurrencyId,
-                Term = g.Key.Term,
-                Amount = g.Sum(x => x.Amount)
+                NotebookV2Id = key.NotebookV2Id,
+                UserLabelId = key.UserLabelId!.Value,
+                TransactionType = key.TransactionType,
+                CurrencyId = key.CurrencyId,
+                Term = key.Term,
+                Amount = amount
             });
         }
 

@@ -2,6 +2,10 @@ using ButceYonet.Application.Application.Features.CategorizedTransactionReports.
 using ButceYonet.Application.Application.Features.NonCategorizedTransactionReports.GetNonCategorizedTransactionReport;
 using ButceYonet.Application.Application.Features.PeriodSummaryReports.GetPeriodSummaryReport;
 using ButceYonet.Application.Application.Features.CategorySpendingReports.GetCategorySpendingReport;
+using ButceYonet.Application.Application.Features.ReportConsistency.RecalculateMyReports;
+using ButceYonet.Application.Application.Features.FinancialHealth.GetFinancialHealth;
+using ButceYonet.Application.Application.Features.FinancialHealth.MarkFinancialHealthViewed;
+using ButceYonet.Application.Application.Features.SpendingChangeReports.GetSpendingChangeReport;
 using ButceYonet.Application.Application.Shared.Dtos;
 using DotBoil.Entities;
 using MediatR;
@@ -83,6 +87,64 @@ public class ReportsController : BaseController
     public async Task<IActionResult> GetCategorySpending([FromQuery] GetCategorySpendingReportQuery request)
     {
         var response = await _mediator.Send(request);
+        return Response(response);
+    }
+
+    /// <summary>
+    /// Harcama fark analizi: seçilen dönemin giderlerini karşılaştırma dönemiyle etiket bazında kıyaslar
+    /// ve şelale grafiğine hazır köprüyü döner. Devam eden dönem, karşılaştırmanın aynı gün sayısıyla kıyaslanır.
+    /// </summary>
+    /// <param name="request">CurrencyId (zorunlu), Period (YYYY-MM), PeriodStartDay (1-28), CompareTo, TopN (1-20)</param>
+    /// <returns>SpendingChangeReportDto</returns>
+    [HttpGet("spending-change")]
+    [ProducesResponseType(typeof(BaseResponse<SpendingChangeReportDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(BaseResponse<object>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(BaseResponse<object>), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(BaseResponse<object>), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetSpendingChange([FromQuery] GetSpendingChangeReportQuery request)
+    {
+        var response = await _mediator.Send(request);
+        return Response(response);
+    }
+
+    /// <summary>
+    /// Giriş yapan kullanıcının bütçe ve rapor rakamlarını işlemlerinden yeniden hesaplar; farklı çıkan günleri düzeltir.
+    /// Kullanıcı başına 24 saatte bir. Son 15 dakikada işlem değiştiyse reddedilir (iş kuralı hatası).
+    /// </summary>
+    [HttpPost("recalculate")]
+    [ProducesResponseType(typeof(BaseResponse<RecalculateReportsResultDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(BaseResponse<object>), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(BaseResponse<object>), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Recalculate()
+    {
+        var response = await _mediator.Send(new RecalculateMyReportsCommand());
+
+        return Response(response);
+    }
+
+    /// <summary>
+    /// Aylık finansal sağlık skoru: son (ya da ?period=YYYY-MM ile istenen) ay, bileşenler, öneriler ve 12 aylık geçmiş.
+    /// Durum HTTP koduyla değil Status alanıyla bildirilir (scored / insufficientData / notAvailable).
+    /// </summary>
+    [HttpGet("financial-health")]
+    [ProducesResponseType(typeof(BaseResponse<FinancialHealthDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(BaseResponse<object>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(BaseResponse<object>), StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> GetFinancialHealth([FromQuery] GetFinancialHealthQuery request)
+    {
+        var response = await _mediator.Send(request);
+
+        return Response(response);
+    }
+
+    /// <summary>Son finansal sağlık skorunu görüldü işaretler. İlk çağrı yazar, sonrakiler no-op.</summary>
+    [HttpPost("financial-health/viewed")]
+    [ProducesResponseType(typeof(BaseResponse<object>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(BaseResponse<object>), StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> MarkFinancialHealthViewed()
+    {
+        var response = await _mediator.Send(new MarkFinancialHealthViewedCommand());
+
         return Response(response);
     }
 }

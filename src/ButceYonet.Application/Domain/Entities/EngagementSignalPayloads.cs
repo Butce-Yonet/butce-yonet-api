@@ -47,3 +47,21 @@ public class BudgetSignalPayload
     public int CurrencyId { get; set; }
     public DateTime PeriodStart { get; set; }
 }
+
+public class YearInReviewReadySignalPayload
+{
+    public int Year { get; set; }
+    public string Persona { get; set; }
+}
+
+/// <summary>Aylık finansal sağlık skoru hazır. Bkz. docs/financial-health-score.md › 10.</summary>
+public class FinancialHealthSignalPayload
+{
+    /// <summary>Değerlendirilen ayın ilk günü.</summary>
+    public DateTime Period { get; set; }
+    public int Score { get; set; }
+
+    /// <summary>Önceki ayın skoru yoksa null (ilk skor).</summary>
+    public int? ScoreChange { get; set; }
+    public string? TopMoverCode { get; set; }
+}

@@ -94,8 +94,8 @@ public class EngagementSignalJob : BackgroundService
 
         foreach (var (userId, activeDates) in activeDatesByUser)
         {
-            var oldStreak = ComputeStreak(activeDates, today.AddDays(-1));
-            var newStreak = ComputeStreak(activeDates, today);
+            var oldStreak = StreakCalculator.CurrentStreak(activeDates, today.AddDays(-1));
+            var newStreak = StreakCalculator.CurrentStreak(activeDates, today);
 
             foreach (var threshold in StreakThresholds)
             {
@@ -115,22 +115,6 @@ public class EngagementSignalJob : BackgroundService
 
         if (hasChanges)
             await signalRepository.SaveChangesAsync();
-    }
-
-    // asOfDate'ten geriye doğru, aktif-gün kümesinde ilk boşluk bulana kadar sayar.
-    // Örn. aktif günler {bugün, dün, evvelsi gün} ise asOfDate=bugün için streak=3 döner.
-    private static int ComputeStreak(HashSet<DateTime> activeDates, DateTime asOfDate)
-    {
-        var streak = 0;
-        var cursor = asOfDate;
-
-        while (activeDates.Contains(cursor))
-        {
-            streak++;
-            cursor = cursor.AddDays(-1);
-        }
-
-        return streak;
     }
 
     // Son işleminden bu yana 3+ gün geçen kullanıcılar için tek seferlik bir sessizlik uyarısı üretir.

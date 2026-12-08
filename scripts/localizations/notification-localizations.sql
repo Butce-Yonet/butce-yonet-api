@@ -190,6 +190,28 @@ INSERT INTO `Localizations` (`Language`, `Group`, `Key`, `Value`) VALUES
 ('EN', 'ButceYonet.Mail', 'EngagementSignal.BudgetExceededGeneral.Title', 'Budget limit reached'),
 ('TR', 'ButceYonet.Mail', 'EngagementSignal.BudgetExceededGeneral.Body', 'Aylık bütçende <strong>{3}</strong> limitine ulaştın. Bu dönemki harcaman: <strong>{2}</strong>.'),
 ('EN', 'ButceYonet.Mail', 'EngagementSignal.BudgetExceededGeneral.Body', 'You have reached your <strong>{3}</strong> monthly budget. Spent this period: <strong>{2}</strong>.'),
+-- YearInReviewReady (Wrapped): {0} = yıl
+('TR', 'ButceYonet.Mail', 'EngagementSignal.YearInReviewReady.Subject', '{0} yılını Bütçe Yönet ile kapattın'),
+('EN', 'ButceYonet.Mail', 'EngagementSignal.YearInReviewReady.Subject', 'You closed {0} with Bütçe Yönet'),
+('TR', 'ButceYonet.Mail', 'EngagementSignal.YearInReviewReady.Title', '{0} özetin hazır'),
+('EN', 'ButceYonet.Mail', 'EngagementSignal.YearInReviewReady.Title', 'Your {0} recap is ready'),
+('TR', 'ButceYonet.Mail', 'EngagementSignal.YearInReviewReady.Body', 'Paranın nereye gittiğini, en çok harcadığın kategoriyi ve <strong>{0}</strong> yılındaki finansal kişiliğini gör.'),
+('EN', 'ButceYonet.Mail', 'EngagementSignal.YearInReviewReady.Body', 'See where your money went, your top category and your financial persona for <strong>{0}</strong>.'),
+
+-- FinancialHealthScoreReady: {0} = ay adı, {1} = skor, {2} = geçen aya göre değişim ("+10 puan" / "değişmedi")
+('TR', 'ButceYonet.Mail', 'EngagementSignal.FinancialHealthScoreReady.Subject', '{0} finansal sağlık skorun: {1}'),
+('EN', 'ButceYonet.Mail', 'EngagementSignal.FinancialHealthScoreReady.Subject', 'Your {0} financial health score: {1}'),
+('TR', 'ButceYonet.Mail', 'EngagementSignal.FinancialHealthScoreReady.Title', '{0} finansal sağlık skorun: {1}'),
+('EN', 'ButceYonet.Mail', 'EngagementSignal.FinancialHealthScoreReady.Title', 'Your {0} financial health score: {1}'),
+('TR', 'ButceYonet.Mail', 'EngagementSignal.FinancialHealthScoreReady.Body', 'Geçen aya göre <strong>{2}</strong>. Skorunu nelerin etkilediğini ve nasıl iyileştirebileceğini gör.'),
+('EN', 'ButceYonet.Mail', 'EngagementSignal.FinancialHealthScoreReady.Body', 'Compared to last month: <strong>{2}</strong>. See what shaped your score and how to improve it.'),
+-- FinancialHealthScoreReadyFirst (ilk skor, önceki ay yok): {0} = ay adı, {1} = skor
+('TR', 'ButceYonet.Mail', 'EngagementSignal.FinancialHealthScoreReadyFirst.Subject', 'İlk finansal sağlık skorun hazır: {1}'),
+('EN', 'ButceYonet.Mail', 'EngagementSignal.FinancialHealthScoreReadyFirst.Subject', 'Your first financial health score is ready: {1}'),
+('TR', 'ButceYonet.Mail', 'EngagementSignal.FinancialHealthScoreReadyFirst.Title', 'İlk finansal sağlık skorun hazır: {1}'),
+('EN', 'ButceYonet.Mail', 'EngagementSignal.FinancialHealthScoreReadyFirst.Title', 'Your first financial health score is ready: {1}'),
+('TR', 'ButceYonet.Mail', 'EngagementSignal.FinancialHealthScoreReadyFirst.Body', '<strong>{0}</strong> ayı için skorunu nelerin etkilediğini ve nasıl iyileştirebileceğini gör.'),
+('EN', 'ButceYonet.Mail', 'EngagementSignal.FinancialHealthScoreReadyFirst.Body', 'See what shaped your <strong>{0}</strong> score and how to improve it.'),
 
 -- ===================== PUSH: Abonelik / tekrarlayan =====================
 -- {0} = vadesi geçmiş sayısı, {1} = yaklaşan sayısı
@@ -262,6 +284,22 @@ INSERT INTO `Localizations` (`Language`, `Group`, `Key`, `Value`) VALUES
 ('TR', 'ButceYonet.Notification', 'EngagementSignal.BudgetExceededGeneral.Title', 'Bütçe limiti doldu'),
 ('EN', 'ButceYonet.Notification', 'EngagementSignal.BudgetExceededGeneral.Title', 'Budget limit reached'),
 ('TR', 'ButceYonet.Notification', 'EngagementSignal.BudgetExceededGeneral.Body', 'Aylık bütçende {3} limitine ulaştın. Bu dönemki harcaman: {2}.'),
-('EN', 'ButceYonet.Notification', 'EngagementSignal.BudgetExceededGeneral.Body', 'You have reached your {3} monthly budget. Spent this period: {2}.');
+('EN', 'ButceYonet.Notification', 'EngagementSignal.BudgetExceededGeneral.Body', 'You have reached your {3} monthly budget. Spent this period: {2}.'),
+
+-- YearInReviewReady (Wrapped): {0} = yıl
+('TR', 'ButceYonet.Notification', 'EngagementSignal.YearInReviewReady.Title', '{0} özetin hazır'),
+('EN', 'ButceYonet.Notification', 'EngagementSignal.YearInReviewReady.Title', 'Your {0} recap is ready'),
+('TR', 'ButceYonet.Notification', 'EngagementSignal.YearInReviewReady.Body', 'Paranın nereye gittiğini ve finansal kişiliğini gör.'),
+('EN', 'ButceYonet.Notification', 'EngagementSignal.YearInReviewReady.Body', 'See where your money went and discover your financial persona.'),
+
+-- FinancialHealthScoreReady: {0} = ay adı, {1} = skor, {2} = değişim
+('TR', 'ButceYonet.Notification', 'EngagementSignal.FinancialHealthScoreReady.Title', '{0} finansal sağlık skorun: {1}'),
+('EN', 'ButceYonet.Notification', 'EngagementSignal.FinancialHealthScoreReady.Title', 'Your {0} financial health score: {1}'),
+('TR', 'ButceYonet.Notification', 'EngagementSignal.FinancialHealthScoreReady.Body', 'Geçen aya göre {2}. Detaylara göz at.'),
+('EN', 'ButceYonet.Notification', 'EngagementSignal.FinancialHealthScoreReady.Body', 'Compared to last month: {2}. Take a look at the details.'),
+('TR', 'ButceYonet.Notification', 'EngagementSignal.FinancialHealthScoreReadyFirst.Title', 'İlk finansal sağlık skorun hazır: {1}'),
+('EN', 'ButceYonet.Notification', 'EngagementSignal.FinancialHealthScoreReadyFirst.Title', 'Your first financial health score is ready: {1}'),
+('TR', 'ButceYonet.Notification', 'EngagementSignal.FinancialHealthScoreReadyFirst.Body', 'Skorunu nelerin etkilediğini gör.'),
+('EN', 'ButceYonet.Notification', 'EngagementSignal.FinancialHealthScoreReadyFirst.Body', 'See what shapes your score.');
 
 COMMIT;

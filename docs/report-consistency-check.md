@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Branch** | `feature/report-consistency-check` (açılacak) |
+| **Branch** | `main` |
 | **Tarih** | 18.11.2026 |
 | **Kapsam** | Rapor tablolarının işlem tablosuyla tutarlılığını gece kontrol eden, farkları kaydeden ve isteğe bağlı olarak kullanıcı bazında onaran job |
-| **Durum** | Tasarım. Kod yazılmadı |
+| **Durum** | Uygulandı (Faz 1 ve Faz 2). Migration ve parametre script'i henüz hiçbir ortamda uygulanmadı. Uygulamadaki farklar için [bölüm 16](#16-uygulama-notları) |
 | **İlgili doküman** | İstemciye etkileri için [`report-consistency-check-web-integration.md`](./report-consistency-check-web-integration.md), rapor tablolarının rolü için [`budget-limits.md` › 3](./budget-limits.md#3-temel-tasarım-fikri) |
 
 ---
@@ -27,6 +27,7 @@
 13. [Test planı](#13-test-planı)
 14. [Yayına alma adımları](#14-yayına-alma-adımları)
 15. [Açık sorular](#15-açık-sorular)
+16. [Uygulama notları](#16-uygulama-notları)
 
 ---
 
@@ -114,7 +115,9 @@ Mevcut `Recalculate*` job'larındaki tanım esas alınır:
 
 15 dakikadan eski ve hâlâ `IsProceed = false` olan işlem atlanmaz: consumer'ı hiç çalışmamış demektir ve bu gerçek bir sapmadır.
 
-> **Doğrulanacak:** DotBoil `IRepository.GetAll()` soft-delete edilmiş kayıtları otomatik filtreliyor mu? Kodda `Include`'larda `!IsDeleted` elle yazılıyor, `Recalculate*` job'larında ise işlem sorgusunda filtre yok. `GetAll()` filtrelemiyorsa mevcut `Recalculate*` job'ları **silinmiş işlemleri de** rapora yazıyor demektir. Yeni kod filtreyi her durumda açıkça yazar.
+> **Doğrulandı:** `GetAll()` ve `Get()` `!IsDeleted` filtresi uyguluyor; mevcut `Recalculate*` job'ları silinmiş işlemleri yazmıyor. Yeni kod `DbContext` üzerinden sorguladığı için filtreyi yine açıkça yazar.
+>
+> **Orijinal not:** DotBoil `IRepository.GetAll()` soft-delete edilmiş kayıtları otomatik filtreliyor mu? Kodda `Include`'larda `!IsDeleted` elle yazılıyor, `Recalculate*` job'larında ise işlem sorgusunda filtre yok. `GetAll()` filtrelemiyorsa mevcut `Recalculate*` job'ları **silinmiş işlemleri de** rapora yazıyor demektir. Yeni kod filtreyi her durumda açıkça yazar.
 
 ---
 
@@ -126,11 +129,13 @@ Mevcut `Recalculate*` job'larındaki tanım esas alınır:
 |---|---|---|
 | `Id` | int | PK |
 | `StartedAt`, `FinishedAt` | datetime | |
-| `Mode` | `ReportConsistencyMode` | `ReportOnly = 1`, `AutoRepair = 2` |
+| `Mode` | `ReportConsistencyMode` | `ReportOnly = 1`, `AutoRepair = 2`, `UserTriggered = 3` (Faz 2 çağrısı) |
 | `CheckedUserCount` | int | |
+| `SkippedUserCount` | int | Son 15 dakikada işlemi değiştiği için atlanan kullanıcı (bölüm 5) |
 | `MismatchedUserCount` | int | |
 | `MismatchedBucketCount` | int | |
 | `RepairedBucketCount` | int | |
+| `DuplicateBucketCount` | int | Toplamı doğru ama birden fazla satırı olan bucket (bölüm 2 madde 4) |
 | `TotalAbsoluteDiff` | decimal(18,2) | Tüm farkların mutlak toplamı (para birimi karışık, sadece eğilim için) |
 | `FailedUserCount` | int | Kontrol sırasında hata alan kullanıcı |
 
@@ -335,7 +340,29 @@ Faz 2 için ayrıca: `Features/Reports/RecalculateMyReports/*`, controller actio
 
 ## 15. Açık sorular
 
-- [ ] DotBoil `GetAll()` soft-delete filtresi uyguluyor mu? (Bölüm 5'teki not. Cevap "hayır" ise mevcut `Recalculate*` job'larında da düzeltme gerekir.)
+- [x] DotBoil `GetAll()` soft-delete filtresi uyguluyor mu? **Evet** (`EFCoreRepository.GetQueryable`: `Where(!IsDeleted)`). `Recalculate*` job'larında düzeltme gerekmiyor.
 - [ ] Etiketsiz işlemlerin (`IsMatched = false`) genel rapora hiç girmemesi bilinçli bir ürün kararı mı? Bugün genel bütçe ve dönem özeti etiketsiz giderleri saymıyor. Kontrol job'ı mevcut tanımı esas alıyor; tanım değişirse `ReportExpectationBuilder` tek yerden güncellenir.
 - [ ] Alarm hangi kanala gidecek (log altyapısının alarm kuralı mı, ayrı bir bildirim mi)?
-- [ ] Faz 2 endpoint'i kullanıcıya mı açılsın, yoksa sadece destek ekibinin kullanacağı bir yol mu olsun? (İkincisi için admin yetkilendirmesi gerekir; projede henüz yok.)
+- [x] Faz 2 endpoint'i kullanıcıya mı açılsın? **Kullanıcıya açıldı** (Profil → Veri sekmesi). Destek ekibi için ayrı bir yol yok; `ForceUserIds` parametresi kullanılır.
+
+---
+
+## 16. Uygulama notları
+
+Uygulamada tasarımdan ayrılan ya da tasarımın açık bıraktığı noktalar:
+
+| Konu | Uygulama |
+|---|---|
+| Kodun yeri | Saf sınıflar `Application/ReportConsistency/` altında (`ReportExpectationBuilder`, `ReportDiffCalculator`, `ReportBuckets`, `ReportUserCheck`). Kontrol, onarım ve issue kaydı tek bir `ReportConsistencyService.ProcessUserAsync`'te toplandı; job da Faz 2 handler'ı da bunu çağırır |
+| Çalışma penceresi | Job saatte bir uyanır, sadece **04:00–08:00** (TR) arasında ve o gün 04:00'ten sonra tur yapılmadıysa çalışır (`ReportConsistencyRuns` tablosuna bakar, yeniden başlatmaya dayanıklı). Deploy gün içinde olursa ilk tur ertesi sabah |
+| `ForceUserIds` | Doluysa pencere ve günlük sınır atlanır; **her saat** sadece bu kullanıcılar kontrol edilir. İşi bitince boşaltılmalı |
+| Parametre varsayılanları | Satır yoksa dokümandaki varsayılanlar kullanılır (`IsActive = true`, `ReportOnly`, `30`, `200`). Script: `scripts/parameters/report-consistency-check.sql` |
+| Onarım ve uçuştaki işlem | Onarımdan hemen önceki ikinci kontrolde kullanıcının yeni işlemi çıkarsa onarım da issue kaydı da yapılmaz; kullanıcı o tur "atlandı" sayılır |
+| Onarımda silme | O (defter, gün)'e ait rapor satırları **kalıcı** silinip yeniden yazılır (mükerrer ve soft-delete edilmiş satırlar dahil). Rapor satırları türetilmiş veri olduğu için |
+| Faz 2 kilidi | 24 saatlik kilit işten **önce** konur (eşzamanlı ikinci istek de reddedilir); uçuştaki işlem ya da hata durumunda kaldırılır. Her çağrı `Mode = UserTriggered` bir run kaydı bırakır |
+| Faz 2 limiti | `MaxRepairBucketsPerUser` aşılırsa onarım yapılmaz, issue'lar `Repaired = false` yazılır, yanıtta `limitExceeded = true` döner ve kilit konur |
+| `Recalculate*` job'ları | Beklenen satırları `ReportExpectationBuilder`'dan alıyor; davranış aynı |
+| Kök neden düzeltmeleri (bölüm 11) | Yapılmadı; ayrı iş olarak duruyor |
+
+**Doğrulama:** Bölüm 13.1 senaryoları saf sınıflarda, kontrol/onarım/Faz 2 akışı ise geçici bir MySQL 8 üzerinde (tüm migration'lar uygulanarak) denendi: madde 1 senaryosu (sonradan etiket), yetim satır, mükerrer satır, silinmiş işlem, 15 dakika kuralı, limit aşımı, farksız günlerin satır id'lerinin değişmemesi, kullanıcı seçimi (48 saat ∪ dilim), 90 gün temizliği, Faz 2 kilit ve hata mesajları. Gerçek veriyle ve çalışan API üzerinde denenmedi.
+

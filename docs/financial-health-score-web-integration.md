@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | **Hedef kitle** | Web (frontend) ekibi |
-| **API sürümü** | `feature/financial-health-score` branch'i (açılacak) |
+| **API sürümü** | `main` |
 | **Base route** | `{API_BASE_URL}/api/reports/financial-health` |
 | **Kimlik doğrulama** | Diğer endpoint'lerle aynı: `Authorization: Bearer <access_token>` |
-| **Durum** | Tasarım. Backend henüz yazılmadı; sözleşme bu dokümana göre uygulanacak |
+| **Durum** | Uygulandı (backend ve web). Web'deki farklar için [bölüm 11](#11-web-uygulaması-notları) |
 | **İlgili doküman** | Backend tasarımı ve formüller için [`financial-health-score.md`](./financial-health-score.md), ortak API kuralları için [`budget-limits-web-integration.md`](./budget-limits-web-integration.md) |
 
 > Yanıt zarfı, PascalCase hata gövdeleri, saat dilimsiz tarihler, tutar biçimlendirme ve `ApiError` yapısı bütçe dokümanıyla **aynıdır** ([bölüm 2](./budget-limits-web-integration.md#2-genel-kurallar-ve-dikkat-edilecekler), [bölüm 6](./budget-limits-web-integration.md#6-örnek-api-istemcisi)). Bu endpoint'te `status`, `band` ve bileşen/öneri kodları **string** olarak gelir.
@@ -25,6 +25,7 @@
 8. [Push bildirimi](#8-push-bildirimi)
 9. [Veri tazeliği ve cache](#9-veri-tazeliği-ve-cache)
 10. [Kabul / test senaryoları](#10-kabul--test-senaryoları)
+11. [Web uygulaması notları](#11-web-uygulaması-notları)
 
 ---
 
@@ -385,3 +386,20 @@ export const financialHealthKeys = {
 - [ ] TR ve EN metinler, oran ve ay formatları doğru
 - [ ] Bant rengi metin etiketiyle birlikte gösteriliyor
 - [ ] Push'a tıklayınca ilgili ayın skor sayfası açılıyor
+
+---
+
+## 11. Web uygulaması notları
+
+| Konu | Uygulama |
+|---|---|
+| Dosyalar | `services/financialHealth.service.js`, `utils/financialHealth.js`, `components/financialHealth/` (`FinancialHealthCard`, `ScoreChange`), `pages/financial-health/index.vue` |
+| Rota ve menü | `/financial-health?period=YYYY-MM`, kenar menüde "Finansal Sağlık" (mobilde "Daha fazla" altında). Dashboard kartı dönem özetinin altında |
+| Cache | Web'de React Query yok; servis yanıtları dönem başına 1 saat bellekte tutar |
+| `/viewed` | Kart ya da sayfa skoru gösterdiğinde, aynı oturumda ay başına bir kez (`sessionStorage`) |
+| Hatalı `period` (400) | Sayfa `?period`'u kaldırıp son skora düşer |
+| Öneri aksiyonları | `ADD_INCOME` gelir seçili işlem formu, `TRACK_MORE` işlem formu, `BUDGET_EXCEEDED` bütçeler sayfası, `CREATE_BUDGET` bütçe formu, `BUILD_CUSHION` hedef formu (ad "Birikim yastığı", tutar ve para birimi dolu), `LABEL_TRANSACTIONS` işlemler sayfası (`?unlabeled=1&type=1&start&end`, o ayın etiketsiz giderleri) |
+| `NEGATIVE_MONTHS` | Raporlar → "Ne değişti?" sekmesi (`/reports?tab=change&period={skorun ayı}&currencyId`) |
+| Bileşen açıklamaları | Türkçe ek sorununu önlemek için oran "Son 3 ayda birikim oranın: %14 (hedef %20)." kalıbıyla gösterilir |
+| Grafik | Chart.js çizgi grafik, arka planda bant şeritleri; `insufficientData` aylar boşluk. İkiden az skorlu ay varsa grafik yerine bilgi metni |
+| İşlemler sayfası | Yeni "Etiketsiz işlemler" filtresi (yalnızca URL ile açılır, çip olarak görünür ve temizlenebilir) |

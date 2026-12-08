@@ -1,4 +1,6 @@
+using ButceYonet.Application.Application.ReportConsistency;
 using ButceYonet.Application.Domain.Entities;
+using ButceYonet.Application.Domain.Enums;
 using ButceYonet.Application.Infrastructure.Data;
 using DotBoil.EFCore;
 using DotBoil.Parameter;
@@ -50,26 +52,25 @@ public class RecalculateNonCategorizedTransactionReport : BackgroundService
                 t.TransactionDate <= termEnd)
             .ToListAsync(stoppingToken);
 
-        // Gerçek zamanlı consumer'lar (TransactionReportSyncService) Term'i gün bazında yazıyor;
-        // tutarlı kalmak ve gelecekte çift sayımı önlemek için burada da aynı granülerlik kullanılır.
-        var grouped = transactions
-            .GroupBy(t => new
-            {
-                t.NotebookV2Id,
-                t.TransactionType,
-                t.CurrencyId,
-                Term = t.TransactionDate.Date
-            });
+        // Beklenen satırlar gece tutarlılık kontrolüyle aynı kuraldan gelir (ReportExpectationBuilder).
+        var expected = ReportExpectationBuilder.Build(transactions.Select(t => new ReportSourceTransaction(
+            t.NotebookV2Id,
+            t.TransactionType,
+            t.CurrencyId,
+            t.TransactionDate,
+            t.Amount,
+            t.IsMatched,
+            Array.Empty<int>())));
 
-        foreach (var g in grouped)
+        foreach (var (key, amount) in expected.Where(e => e.Key.Kind == ReportKind.NonCategorized))
         {
             await reportRepository.AddAsync(new NonCategorizedTransactionReport
             {
-                NotebookV2Id = g.Key.NotebookV2Id,
-                TransactionType = g.Key.TransactionType,
-                CurrencyId = g.Key.CurrencyId,
-                Term = g.Key.Term,
-                Amount = g.Sum(x => x.Amount)
+                NotebookV2Id = key.NotebookV2Id,
+                TransactionType = key.TransactionType,
+                CurrencyId = key.CurrencyId,
+                Term = key.Term,
+                Amount = amount
             });
         }
 

@@ -51,10 +51,12 @@ public class GetTransactionsQueryHandler : BaseHandler<GetTransactionsQuery, Bas
                 .WhereIf(!string.IsNullOrEmpty(request.Name), t => t.Name.Contains(request.Name))
                 .WhereIf(!string.IsNullOrEmpty(request.Description), t => t.Description.Contains(request.Description))
                 .WhereIf(request.Amount > 0, t => t.Amount == request.Amount)
+                .WhereIf(request.CurrencyId.HasValue, t => t.CurrencyId == request.CurrencyId)
                 .WhereIf(request.TransactionType != default, t => t.TransactionType == request.TransactionType)
                 .WhereIf(
                     request.LabelIds != null && request.LabelIds.Any(),
                     t => t.TransactionLabelsV2.Any(tl => !tl.IsDeleted && request.LabelIds.Contains(tl.UserLabelId)))
+                .WhereIf(request.OnlyUnlabeled == true, t => !t.TransactionLabelsV2.Any(tl => !tl.IsDeleted))
                 .Include(t => t.NotebookV2)
                 .Include(t => t.Currency)
                 .Include(t => t.TransactionLabelsV2.Where(tl => !tl.IsDeleted))

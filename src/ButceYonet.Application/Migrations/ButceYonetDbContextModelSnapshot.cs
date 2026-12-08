@@ -284,6 +284,81 @@ namespace ButceYonet.Application.Migrations
                     b.ToTable("EngagementSignals", (string)null);
                 });
 
+            modelBuilder.Entity("ButceYonet.Application.Domain.Entities.FinancialHealthScore", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<string>("ActionsJson")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Band")
+                        .HasMaxLength(16)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<DateTime>("CalculatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("CalculationVersion")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ComponentsJson")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("CreateUser")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<int?>("CurrencyId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("ModifyUser")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<DateTime?>("NotifiedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime>("Period")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int?>("Score")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ViewedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CurrencyId");
+
+                    b.HasIndex("UserId", "Period")
+                        .IsUnique();
+
+                    b.HasIndex("Period", "Status", "NotifiedAt");
+
+                    b.ToTable("FinancialHealthScores", (string)null);
+                });
+
             modelBuilder.Entity("ButceYonet.Application.Domain.Entities.Goal", b =>
                 {
                     b.Property<int>("Id")
@@ -621,6 +696,142 @@ namespace ButceYonet.Application.Migrations
                     b.ToTable("RecurringTransactions", (string)null);
                 });
 
+            modelBuilder.Entity("ButceYonet.Application.Domain.Entities.ReportConsistencyIssue", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("ActualAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("ActualRowCount")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("CreateUser")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<int>("CurrencyId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("ExpectedAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("ModifyUser")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<int>("NotebookV2Id")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Repaired")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("ReportKind")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RunId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Term")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("TransactionType")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("UserLabelId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RunId");
+
+                    b.HasIndex("UserId", "Term");
+
+                    b.ToTable("ReportConsistencyIssues", (string)null);
+                });
+
+            modelBuilder.Entity("ButceYonet.Application.Domain.Entities.ReportConsistencyRun", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<int>("CheckedUserCount")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("CreateUser")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<int>("DuplicateBucketCount")
+                        .HasColumnType("int");
+
+                    b.Property<int>("FailedUserCount")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("FinishedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("MismatchedBucketCount")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MismatchedUserCount")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Mode")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ModifyUser")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<int>("RepairedBucketCount")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SkippedUserCount")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<decimal>("TotalAbsoluteDiff")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime?>("UpdateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StartedAt");
+
+                    b.ToTable("ReportConsistencyRuns", (string)null);
+                });
+
             modelBuilder.Entity("ButceYonet.Application.Domain.Entities.Subscription", b =>
                 {
                     b.Property<int>("Id")
@@ -918,6 +1129,81 @@ namespace ButceYonet.Application.Migrations
                     b.ToTable("UserPlans", (string)null);
                 });
 
+            modelBuilder.Entity("ButceYonet.Application.Domain.Entities.YearInReview", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("CreateUser")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<int?>("CurrencyId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("GeneratedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("IsEligible")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("ModifyUser")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<DateTime?>("NotifiedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("PayloadJson")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Persona")
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<string>("ShareToken")
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<DateTime?>("UpdateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ViewedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CurrencyId");
+
+                    b.HasIndex("ShareToken")
+                        .IsUnique();
+
+                    b.HasIndex("UserId", "Year")
+                        .IsUnique();
+
+                    b.HasIndex("Year", "IsEligible", "NotifiedAt");
+
+                    b.ToTable("YearInReviews", (string)null);
+                });
+
             modelBuilder.Entity("ButceYonet.Application.Domain.Entities.Budget", b =>
                 {
                     b.HasOne("ButceYonet.Application.Domain.Entities.Currency", "Currency")
@@ -987,6 +1273,16 @@ namespace ButceYonet.Application.Migrations
                     b.Navigation("Transaction");
                 });
 
+            modelBuilder.Entity("ButceYonet.Application.Domain.Entities.FinancialHealthScore", b =>
+                {
+                    b.HasOne("ButceYonet.Application.Domain.Entities.Currency", "Currency")
+                        .WithMany()
+                        .HasForeignKey("CurrencyId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Currency");
+                });
+
             modelBuilder.Entity("ButceYonet.Application.Domain.Entities.Goal", b =>
                 {
                     b.HasOne("ButceYonet.Application.Domain.Entities.Currency", "Currency")
@@ -1045,6 +1341,17 @@ namespace ButceYonet.Application.Migrations
                         .IsRequired();
 
                     b.Navigation("Plan");
+                });
+
+            modelBuilder.Entity("ButceYonet.Application.Domain.Entities.ReportConsistencyIssue", b =>
+                {
+                    b.HasOne("ButceYonet.Application.Domain.Entities.ReportConsistencyRun", "Run")
+                        .WithMany("Issues")
+                        .HasForeignKey("RunId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Run");
                 });
 
             modelBuilder.Entity("ButceYonet.Application.Domain.Entities.Subscription", b =>
@@ -1132,6 +1439,16 @@ namespace ButceYonet.Application.Migrations
                     b.Navigation("Plan");
                 });
 
+            modelBuilder.Entity("ButceYonet.Application.Domain.Entities.YearInReview", b =>
+                {
+                    b.HasOne("ButceYonet.Application.Domain.Entities.Currency", "Currency")
+                        .WithMany()
+                        .HasForeignKey("CurrencyId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Currency");
+                });
+
             modelBuilder.Entity("ButceYonet.Application.Domain.Entities.Currency", b =>
                 {
                     b.Navigation("NonCategorizedTransactionReports");
@@ -1156,6 +1473,11 @@ namespace ButceYonet.Application.Migrations
                     b.Navigation("PlanFeatures");
 
                     b.Navigation("UserPlans");
+                });
+
+            modelBuilder.Entity("ButceYonet.Application.Domain.Entities.ReportConsistencyRun", b =>
+                {
+                    b.Navigation("Issues");
                 });
 
             modelBuilder.Entity("ButceYonet.Application.Domain.Entities.Subscription", b =>

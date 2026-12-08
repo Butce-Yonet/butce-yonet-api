@@ -9,5 +9,9 @@ public enum EngagementSignalType
     InactivityWarning = 5,
     AnomalousSpending = 6,
     BudgetThresholdReached = 7,
-    BudgetExceeded = 8
+    BudgetExceeded = 8,
+    YearInReviewReady = 9,
+
+    // 10 tekrarlayan işlem tespiti için ayrıldı (docs/recurring-detection.md).
+    FinancialHealthScoreReady = 11
 }

@@ -17,6 +17,8 @@ builder.Services
     .AddControllers(options => options.ModelBinderProviders.Insert(0, new AppDateTimeModelBinderProvider()))
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new AppDateTimeJsonConverter()));
 
+builder.Services.AddButceYonetRateLimiting();
+
 await builder.AddDotBoil();
 
 var jwtOptions = DotBoilApp.Configuration.GetConfigurations<JwtOptions>();
@@ -86,6 +88,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 app.MapControllers();
 

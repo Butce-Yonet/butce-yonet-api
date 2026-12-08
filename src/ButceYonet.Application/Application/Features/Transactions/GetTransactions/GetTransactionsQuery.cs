@@ -12,8 +12,12 @@ public class GetTransactionsQuery : PaginationFilter, IRequest<BaseResponse>
     public string Name { get; set; } = "";
     public string Description { get; set; } = "";
     public decimal Amount { get; set; }
+    public int? CurrencyId { get; set; }
     public TransactionTypes? TransactionType { get; set; }
     public List<int> LabelIds { get; set; }
+
+    /// <summary>true: yalnızca hiç (silinmemiş) etiketi olmayan işlemler.</summary>
+    public bool? OnlyUnlabeled { get; set; }
 
     public GetTransactionsQuery()
     {

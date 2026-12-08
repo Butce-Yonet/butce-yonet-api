@@ -5,7 +5,7 @@
 | **Branch** | `feature/wrapped` (açılacak) |
 | **Tarih** | 16.11.2026 |
 | **Kapsam** | 2026 yıllık özeti: snapshot üretimi, kart hesaplama, API, paylaşım linki, push + mail bildirimi |
-| **Durum** | Tasarım. Kod yazılmadı |
+| **Durum** | Uygulandı (backend + web). Mobil entegrasyon bekliyor. Uygulama farkları için [8. bölüm](#8-uygulama-notları) |
 | **İlgili doküman** | İstemci entegrasyonu için [`wrapped-frontend-integration.md`](./wrapped-frontend-integration.md) |
 
 ---
@@ -19,6 +19,7 @@
 5. [API sözleşmesi](#5-api-sözleşmesi)
 6. [Lokalizasyon, konfigürasyon ve izleme](#6-lokalizasyon-konfigürasyon-ve-izleme)
 7. [Takvim, açık sorular ve riskler](#7-takvim-açık-sorular-ve-riskler)
+8. [Uygulama notları](#8-uygulama-notları)
 
 ---
 
@@ -174,7 +175,7 @@ private async Task RunAsync(CancellationToken ct)
 
 ### 4.2 Yıl sınırı ve saat dilimi
 
-"2026" = TR saatine göre `[2026-01-01 00:00, 2027-01-01 00:00)`. `TransactionDate` istemciden geldiği gibi, dönüşümsüz yazılıyor (`CreateTransactionCommandHandler.cs:77`); istemci yerel saat gönderiyorsa sınırlar doğrudan kullanılır, UTC gönderiyorsa 3 saat kaydırılır. Bu, mobil ekiple netleştirilmeli (bkz. [açık sorular](#72-açık-sorular)).
+"2026" = TR saatine göre `[2026-01-01 00:00, 2027-01-01 00:00)`. Takvim tarihleri artık yerel saatle saklanıyor: API, istemciden UTC (`...Z`) ya da offset'li gelen tarihleri `AppTime` ile Türkiye saatine çeviriyor, offset'siz değerleri (mobilin `toIso8601String` çıktısı) olduğu gibi alıyor. Mevcut veri `ShiftCalendarDatesToLocalTime` migration'ı ile kaydırıldı. Bu yüzden sınırlar doğrudan kullanılır.
 
 Yeni yıl gecesi girilen işlemler için snapshot dondurulur: 1–2 Ocak'ta geçmişe tarihli girilen Aralık işlemleri özete yansımaz.
 
@@ -315,10 +316,10 @@ Backend 12 Aralık'ta iç teste hazır olmalı; 1 Ocak'a kadar iki haftalık tam
 
 ### 7.2 Açık sorular
 
-- [ ] Mobil `TransactionDate`'i yerel saat mi UTC mi gönderiyor? Yıl sınırı buna göre belirlenecek.
+- [x] ~~Mobil `TransactionDate`'i yerel saat mi UTC mi gönderiyor?~~ API iki biçimi de yerel saate normalize ediyor (bkz. 4.2).
 - [ ] Aktif kullanıcı sayısı kaç? 15.000/gün üzerindeyse dispatch `BatchSize` artırılmalı.
 - [ ] Uygunluk eşiği (30 işlem, 3 aktif ay) gerçek dağılıma göre uygun mu?
-- [ ] Public paylaşım sayfası hangi domain'de ve hangi projede (web landing mi, Auth projesi mi) sunulacak?
+- [x] ~~Public paylaşım sayfası nerede?~~ Web uygulamasında, oturumsuz `/wrapped/{token}` rotası. `Wrapped:PublicBaseUrl` web uygulamasının kökü olmalı.
 - [ ] Yeme-İçme ve Seyahat personaları için `DefaultLabel` eşleşmesi yeterli mi?
 
 ### 7.3 Riskler
@@ -329,3 +330,28 @@ Backend 12 Aralık'ta iç teste hazır olmalı; 1 Ocak'a kadar iki haftalık tam
 | Dispatch kuyruğu dolar | Diğer sinyaller gecikir, bir kısmı 48 saatte düşer | Saatlik kota (`NotificationsPerHour`) |
 | Paylaşım linkinden veri sızıntısı | Gizlilik ihlali | Public payload sadece oran ve sayı; tutar ve isim yok |
 | Çoklu para birimli kullanıcıda yanıltıcı toplam | Yanlış özet | Ana para birimi + `otherCurrencies` notu |
+
+---
+
+## 8. Uygulama notları
+
+Tasarımdan bilinçli sapmalar ve uygulamada netleşen kararlar:
+
+| Konu | Karar |
+| --- | --- |
+| Branch | Kod `main` üzerinde geliştirildi |
+| `YearInReview` | Tasarıma ek olarak `Persona` kolonu var (bildirim ve paylaşım için payload'ı parse etmemek adına). `CurrencyId` nullable: uygun olmayan kullanıcıda ana para birimi yok. Uygun olmayan satırda `PayloadJson = "[]"` |
+| Migration | `20261206203359_AddYearInReview` |
+| Kart hesaplama | Veriler kullanıcı başına tek seferde yüklenir (`WrappedGenerator`), calculator'lar bellek üzerinde çalışır. Calculator'lar assembly'den otomatik kaydedilir (`ButceYonetModule`) |
+| `Summary`, `TopLabel(s)`, `PeakMonth`, `LowestMonth` | Rapor tablolarından; uygulamadaki raporlarla aynı kural (sadece etiketli işlemler). `TopLabels` en az 2 etiketle, `LowestMonth` en az 2 aktif ayla gösterilir. Oranlar 0–1'e sıkıştırılır |
+| `Goals` | Hedeflerin tamamlanma tarihi tutulmadığı için: yıl içinde katkı yapılan ya da oluşturulan hedefler; "tamamlanan" = şu an hedef tutarına ulaşmış olan |
+| `BudgetDiscipline` | Ana para birimindeki bütçeler; bir ay, o ay başlayan ve yıl içinde biten dönemi olan tüm bütçeler limit içindeyse "içinde". Bütçe dönem bitmeden oluşturulmuş olmalı |
+| `Subscriptions` | `Amount ?? LastPaidAmount`; `XThOfTheMonth`'ta `Interval` ayın günüdür, çarpan değil (ayda bir) |
+| `Consistency` | Seri ve aktif gün `CreateTime`'a göre (`EngagementSignalJob` ile aynı). Seri hesabı `StreakCalculator`'a taşındı |
+| Persona 4–5 | Etiket adı `Wrapped:FoodLabelNames` / `Wrapped:TravelLabelNames` listeleriyle (TR kültürü, büyük/küçük harf duyarsız) eşleşir. Varsayılan: `Yeme-İçme`, `Yeme İçme` / `Seyahat` |
+| Yıl doğrulaması | `2026 ≤ yıl ≤ geçen yıl`; `Wrapped:ForceYear` doluysa o yıl da geçerli (Aralık'ta iç test için) |
+| `/share` | Sadece `ready` özet paylaşılabilir; aksi halde 404 |
+| `/shared/{token}` | Yanıt: `{ year, persona, savingsRate, topLabelShares[], transactionCount, longestStreak, activeDays, goalsCompleted }`. Alanlar kart JSON'undan tek tek okunur; yeni kart alanı yanlışlıkla public olmaz. Rate limit: IP başına dakikada 30 (proxy arkasında ilk `X-Forwarded-For` değeri) |
+| Bildirim | `NotifiedAt` ve sinyaller tek `SaveChanges` ile yazılır. Aynı saat içinde ikinci dalga yazılmaz. FCM data'ya `year` eklenir |
+| Konfigürasyon | `appsettings.json` repoda olmadığı için `Wrapped` bölümü ve Api `Jobs` listesine `WrappedGenerationJob` deploy ortamında eklenmeli |
+

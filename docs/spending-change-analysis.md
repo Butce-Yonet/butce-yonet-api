@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Branch** | `feature/spending-change-analysis` (açılacak) |
+| **Branch** | `main` |
 | **Tarih** | 18.11.2026 |
 | **Kapsam** | İki dönem arasındaki gider farkını etiket bazında açıklayan, şelale (waterfall) grafiğe hazır rapor endpoint'i |
-| **Durum** | Tasarım. Kod yazılmadı |
+| **Durum** | Uygulandı. Migration, job veya script gerekmez. Uygulamadaki farklar için [bölüm 12](#12-uygulama-notları) |
 | **İlgili doküman** | Web entegrasyonu için [`spending-change-analysis-web-integration.md`](./spending-change-analysis-web-integration.md) |
 
 ---
@@ -23,6 +23,7 @@
 9. [Tasarım kararları ve gerekçeleri](#9-tasarım-kararları-ve-gerekçeleri)
 10. [Test planı](#10-test-planı)
 11. [Bilinen sınırlamalar ve açık sorular](#11-bilinen-sınırlamalar-ve-açık-sorular)
+12. [Uygulama notları](#12-uygulama-notları)
 
 ---
 
@@ -329,3 +330,24 @@ Migration, job, lokalizasyon veya bildirim değişikliği **yok**.
 - [ ] `category-spending`'in önceki dönem hesabı (aynı gün sayısı geriye) takvim ayına çevrilsin mi? Çevrilirse mevcut ekranlardaki "önceki dönem" rakamları değişir.
 - [ ] Aylık özet maili/bildirimi ("Ekim'de Eylül'e göre 2.300 ₺ daha az harcadın") bu endpoint üzerine kurulsun mu? Finansal sağlık skoru bildirimiyle birleştirilebilir.
 - [ ] Gelir tarafı için de etiket bazında köprü gerekli mi?
+
+---
+
+## 12. Uygulama notları
+
+| Konu | Uygulama |
+|---|---|
+| Saf sınıfların yeri | `Application/SpendingChange/` altında (`SpendingChangePeriodResolver`, `SpendingChangeBuilder`), `Application/Shared` yerine. Yeni rapor feature'larıyla (FinancialHealth, ReportConsistency) aynı düzen |
+| `period` ve `periodStartDay` | `period=YYYY-MM` o ayın `periodStartDay`'inde başlayan dönemdir. Başlangıcı bugünden sonraysa "gelecek" sayılır (400). Örneğin bugün 7 Aralık ve `periodStartDay=15` iken `period=2026-12` 400 döner; bu dönem `2026-11`'dir |
+| `period` yokken | Bugünü içeren dönem, `BudgetPeriodCalculator.GetPeriod` ile |
+| Kısmi dönem | Karşılaştırmanın her dönemi `başlangıç + n − 1`'de kesilir, kendi dönem sonunu aşmaz |
+| `threeMonthAverage` | Etiket, toplam ve gelir tutarları 3 dönemin toplamı / 3, 2 ondalık (`AwayFromZero`). `comparison` en eski dönemin başı – en yeni dönemin sonu |
+| Etiket listesi | Aralıktaki (karşılaştırmanın başı – şimdiki dönemin sonu) gider satırı olan etiketler. Her iki dönemde de 0 olan etiket (ör. yalnızca 3 ay ortalamasının aralar arasındaki günlerinde harcaması olan) atlanır |
+| `unchanged` | `\|delta\| < 0,01`. Listeye girmez, `otherLabels`'a eklenir |
+| `multiLabelAdjustment` | `\|değer\| < 0,01` ise 0 döner |
+| `drivers` | En çok artan 3 etiket (`increased`/`new`, `delta` azalan; eşitlikte `currentAmount`). Etiket listede olmasa da (ör. `topN` küçükken) hesaplanır. İşlem tarihi şimdiki dönemde, silinmemiş işlem ve silinmemiş etiket bağı. Eşit tutarda yeni tarih önce |
+| `unlabeledExpenseCount` | Şimdiki dönemde, **seçili para birimindeki** silinmemiş, `IsMatched = false` gider adedi |
+| Cache | 15 dk, `ReportCache` sürümlü anahtar (işlem değişince geçersiz olur). Anahtar `...:{period\|current}-{periodStartDay}-{compareTo}-{currencyId}-{topN}-{bugün yyyyMMdd}:{userId}`; tarih her zaman eklenir |
+| Para birimi | Silinmemiş `Currency` aranır; yoksa `NotFoundException(Currency)` → 404 |
+
+**Doğrulama:** Bölüm 10.1 ve 10.2 senaryolarının tamamı saf sınıflarda (bölüm 7.2 örneği: köprü 18.000'de kapanıyor, düzeltme 50). Handler geçici bir MySQL 8 üzerinde denendi: çok etiketli işlemde düzeltme −200 ve köprü kapanıyor, silinmiş etiket `gone` + `isDeleted`, başka para birimi ve başka kullanıcı hariç, `drivers` sırası ve silinmiş işlemin dışlanması, etiketsiz adet, gelir/net, Market tutarının bütçe hesaplayıcısıyla aynı olması, `samePeriodLastYear` (veri yok, yüzde `null`), `threeMonthAverage` (633,33), varsayılan kısmi dönem, veri olmayan para birimi, 404 ve validator kuralları. Gerçek veriyle ve çalışan API üzerinde denenmedi.

@@ -267,3 +267,29 @@ Backend 12 Aralık'tan itibaren `Wrapped:ForceYear = 2026` ve belirli `UserIds` 
 - [ ] Oturum kapalıyken deep link önce girişe, sonra Wrapped'a götürüyor
 - [ ] `POST /viewed` sadece bir kez çağrılıyor
 - [ ] Dark mode ve küçük ekranlarda kartlar okunuyor
+
+---
+
+## 7. Web uygulaması (butce-yonet-web)
+
+Web istemcisi bu dokümana göre uygulandı:
+
+| Parça | Yer |
+| --- | --- |
+| Kart akışı | `/wrapped/{year}` (`src/pages/wrapped/index.vue`): dokunma/ok tuşlarıyla ileri-geri, ilk kartta `POST /viewed`, analitik olayları |
+| Kart görünümü | `src/components/wrapped/WrappedCardView.vue`; bilinmeyen `type` atlanır (`WRAPPED_CARD_TYPES`) |
+| Paylaşım | `WrappedShareSheet.vue`: 1080×1920 görsel Canvas ile cihazda çizilir (`src/utils/wrappedImage.js`), "Tutarları göster" her açılışta kapalı. Link paylaşımı `navigator.share`, yoksa panoya kopyalama |
+| Public sayfa | `/wrapped/{token}` (`src/pages/wrapped/shared.vue`), oturum gerektirmez |
+| Giriş noktaları | Ana sayfa banner'ı (Ocak, `status = ready`, görüntülendikten sonra küçülür), kullanıcı menüsünde "{yıl} özetim", push tıklaması (`data.type = YearInReviewReady` → `/wrapped/{year}?source=push`) |
+| Deep link | Oturum yoksa hedef yol saklanır, girişten sonra oraya dönülür |
+| İç test | `VUE_APP_WRAPPED_FORCE_YEAR=2026` menü ve banner'ı Ocak beklemeden açar (backend `Wrapped:ForceYear` ile aynı yıl) |
+
+Public endpoint yanıtı:
+
+```json
+{ "year": 2026, "persona": "SAVER", "savingsRate": 0.67, "topLabelShares": [0.56, 0.32, 0.11],
+  "transactionCount": 74, "longestStreak": 5, "activeDays": 69, "goalsCompleted": 2 }
+```
+
+Kartı olmayan alanlar `null` döner (örn. hedefi olmayan kullanıcıda `goalsCompleted`).
+

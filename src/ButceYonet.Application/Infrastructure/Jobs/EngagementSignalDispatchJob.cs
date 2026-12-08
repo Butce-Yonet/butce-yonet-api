@@ -256,6 +256,22 @@ public class EngagementSignalDispatchJob : BackgroundService
                     FormatAmount(payload.BudgetAmount, payload.CurrencyId, culture, currencyMap)
                 };
             }
+            case EngagementSignalType.YearInReviewReady:
+            {
+                var payload = Deserialize<YearInReviewReadySignalPayload>(signal);
+                return new object[] { payload.Year };
+            }
+            case EngagementSignalType.FinancialHealthScoreReady:
+            {
+                // {0} lokalize ay adı, {1} skor, {2} değişim metni ("+10 puan" / "−4 puan" / "değişmedi").
+                var payload = Deserialize<FinancialHealthSignalPayload>(signal);
+                return new object[]
+                {
+                    culture.TextInfo.ToTitleCase(culture.DateTimeFormat.GetMonthName(payload.Period.Month)),
+                    payload.Score,
+                    FormatScoreChange(payload.ScoreChange, culture)
+                };
+            }
             default:
                 return Array.Empty<object>();
         }
@@ -270,6 +286,11 @@ public class EngagementSignalDispatchJob : BackgroundService
         if (signal.Type is EngagementSignalType.BudgetThresholdReached or EngagementSignalType.BudgetExceeded &&
             Deserialize<BudgetSignalPayload>(signal).LabelName is null)
             return $"{key}General";
+
+        // İlk skor (önceki ay yok) değişim içermeyen ayrı metne gider.
+        if (signal.Type == EngagementSignalType.FinancialHealthScoreReady &&
+            Deserialize<FinancialHealthSignalPayload>(signal).ScoreChange is null)
+            return $"{key}First";
 
         return key;
     }
@@ -292,7 +313,26 @@ public class EngagementSignalDispatchJob : BackgroundService
         if (signal.BudgetId.HasValue)
             data["budgetId"] = signal.BudgetId.Value.ToString();
 
+        // Wrapped bildirimi: istemci data.year ile ilgili yılın özetini açar (deep link: wrapped/{year}).
+        if (signal.Type == EngagementSignalType.YearInReviewReady)
+            data["year"] = Deserialize<YearInReviewReadySignalPayload>(signal).Year.ToString();
+
+        // Finansal sağlık skoru: istemci data.period ile ilgili ayın skorunu açar (financial-health?period=YYYY-MM).
+        if (signal.Type == EngagementSignalType.FinancialHealthScoreReady)
+            data["period"] = Deserialize<FinancialHealthSignalPayload>(signal).Period.ToString("yyyy-MM", CultureInfo.InvariantCulture);
+
         return data;
+    }
+
+    private static string FormatScoreChange(int? change, CultureInfo culture)
+    {
+        var turkish = culture.TwoLetterISOLanguageName == "tr";
+        return change switch
+        {
+            null or 0 => turkish ? "değişmedi" : "no change",
+            > 0 => turkish ? $"+{change} puan" : $"+{change} points",
+            _ => turkish ? $"\u2212{-change} puan" : $"\u2212{-change} points"
+        };
     }
 
     private static T Deserialize<T>(EngagementSignal signal)

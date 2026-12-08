@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | **Hedef kitle** | Web (frontend) ekibi |
-| **API sürümü** | `feature/spending-change-analysis` branch'i (açılacak) |
+| **API sürümü** | `main` |
 | **Base route** | `{API_BASE_URL}/api/reports/spending-change` |
 | **Kimlik doğrulama** | Diğer endpoint'lerle aynı: `Authorization: Bearer <access_token>` |
-| **Durum** | Tasarım. Backend henüz yazılmadı; sözleşme bu dokümana göre uygulanacak |
+| **Durum** | Uygulandı (backend ve web). Web'deki farklar için [bölüm 12](#12-web-uygulaması-notları) |
 | **İlgili doküman** | Backend tasarımı için [`spending-change-analysis.md`](./spending-change-analysis.md), ortak API kuralları için [`budget-limits-web-integration.md`](./budget-limits-web-integration.md) |
 
 > Yanıt zarfı, PascalCase hata gövdeleri, saat dilimsiz tarihler, tutar biçimlendirme ve `ApiError` yapısı bütçe dokümanıyla **aynıdır** ([bölüm 2](./budget-limits-web-integration.md#2-genel-kurallar-ve-dikkat-edilecekler), [bölüm 6](./budget-limits-web-integration.md#6-örnek-api-istemcisi)). Bu endpoint'te `compareTo` ve `changeType` **string** olarak gelir.
@@ -26,6 +26,7 @@
 9. [Veri tazeliği ve cache](#9-veri-tazeliği-ve-cache)
 10. [Mevcut category-spending ekranıyla ilişkisi](#10-mevcut-category-spending-ekranıyla-ilişkisi)
 11. [Kabul / test senaryoları](#11-kabul--test-senaryoları)
+12. [Web uygulaması notları](#12-web-uygulaması-notları)
 
 ---
 
@@ -427,3 +428,24 @@ Bu yüzden iki ekranda Ekim'e ait "önceki dönem" rakamları **farklı** görü
 - [ ] Dar ekranda şelale yerine liste
 - [ ] Kısmi dönemde gelir/net satırı soluk ve ipuçlu
 - [ ] TR ve EN tutar, yüzde ve dönem formatları doğru
+
+---
+
+## 12. Web uygulaması notları
+
+| Konu | Uygulama |
+|---|---|
+| Dosyalar | `services/spendingChange.service.js`, `utils/spendingChange.js` (`toWaterfall`, dönem etiketleri, işaretli tutar/yüzde), `components/reports/spendingChange/` (`SpendingChangeReport`, `SpendingChangeCard`) |
+| Yer | Raporlar sayfasında "Genel bakış / Ne değişti?" sekmeleri (`/reports?tab=change`). Seçimler URL'de: `period`, `compareTo`, `currencyId`. Dashboard kartı finansal sağlık kartının altında |
+| Cache | Web'de React Query yok; servis yanıtları parametre setine göre 5 dk bellekte tutar |
+| Para birimi | URL'de yoksa `rank = 1` olan (yoksa TRY) para birimi. 404'te para birimi listesi yenilenip varsayılana dönülür |
+| `periodStartDay` | Seçili para biriminin genel bütçesi varsa onun başlangıç günü, yoksa 1 |
+| `topN` | 600 px altında 5, üstünde 8. Dashboard kartı 5 |
+| Başlık cümlesi | Türkçe ek uyumu sorunu olmasın diye bağlam satırı "{dönem}, geçen ayın aynı günleriyle karşılaştırıldı" / "{dönem}, {karşılaştırma} ile karşılaştırıldı" kalıbında. `previousTotal = 0` iken "Karşılaştırılan dönemde harcama kaydın yok; bu dönemde {tutar} harcadın." |
+| `gone` rozeti | Dönem ay olmayabileceği için "Bu ay yok" yerine "Bu dönem yok" |
+| Şelale | Chart.js yüzen çubuklar. Farklar toplamların yanında ince kalmasın diye y ekseni fark çubuklarının çevresinden başlar (toplam çubukları kesik; üstlerindeki etiket gerçek tutar). Etiket rengi eksen etiketinin üstünde nokta. Köprü kapanmazsa konsola hata yazılır |
+| Çok etiketli düzeltme | Şelalede kesik çizgili açık çubuk; listede ayrı satır ve altında bölüm 8.3 açıklaması |
+| Etkenler | Satırdaki ok ile açılır; işleme tıklayınca işlem `GET /transactions/{id}` ile okunup düzenleme penceresi açılır |
+| Satıra tıklama | `/transactions?type=1&start&end&currencyId&labelIds={id}`. Etiketsiz bağlantısı aynı filtrelerle `unlabeled=1` |
+| 400 | `period`/`compareTo` URL'den kaldırılıp varsayılanla tekrar istenir |
+| Finansal sağlık | `NEGATIVE_MONTHS` önerisi bu sekmeyi skorun ayı ve para birimiyle açar |

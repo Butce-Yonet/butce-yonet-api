@@ -21,6 +21,10 @@ public class ButceYonetDbContext : EFCoreDbContext
     public DbSet<CategorizedTransactionReportV2> CategorizedTransactionReportsV2 { get; set; }
     public DbSet<NotebookV2> NotebookV2s { get; set; }
     public DbSet<EngagementSignal> EngagementSignals { get; set; }
+    public DbSet<YearInReview> YearInReviews { get; set; }
+    public DbSet<ReportConsistencyRun> ReportConsistencyRuns { get; set; }
+    public DbSet<ReportConsistencyIssue> ReportConsistencyIssues { get; set; }
+    public DbSet<FinancialHealthScore> FinancialHealthScores { get; set; }
 
     public ButceYonetDbContext(IServiceProvider serviceProvider) : base(serviceProvider)
     {
