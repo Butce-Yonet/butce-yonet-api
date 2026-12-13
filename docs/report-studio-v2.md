@@ -352,6 +352,8 @@ Pano, kaydedilmiş raporlardan oluşan bir ızgaradır. Kullanıcının bir **an
 
 ## 10. Faz 3.1: Doğal dille rapor (Gemini)
 
+> **Güncelleme (09.12.2026):** Sağlayıcı seçimi, açma/kapama, ayarlar ve rıza artık ortak AI altyapısından gelir. Gemini'ye özel kısımlar (10.2 konfigürasyonu, 10.3 şemalı yanıt modu, 10.4 ayrı onay türü) yerine [`ai-infrastructure.md` › 25](./ai-infrastructure.md#25-doğal-dille-rapor) geçerlidir. Akış, ara tanım, etiket eşleme, endpoint ve kalite takibi bu bölümde anlatıldığı gibi kalır.
+
 Kullanıcı *"Son 6 ayda markete ve eve ne kadar harcadım, aylık göster"* yazar; sunucu bunu bir rapor tanımına çevirir ve **önizleme** olarak döner. Kullanıcı oluşturucuda görür, düzeltir, kaydeder. Otomatik kayıt yoktur.
 
 ### 10.1 Akış
